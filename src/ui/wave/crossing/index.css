@@ -1,0 +1,144 @@
+/* The crossing between the house and work. Unlayered on purpose: legacy rules are unlayered
+   too, and a layered rule would lose to them. */
+
+/* Work firewall: house motion holds still while you work. Other wave lanes can mark
+   place-only motion with [data-place]. */
+:root[data-room-mode="work"] :is(#view-home, #tableau, [data-place], .house-light, .stage),
+:root[data-room-mode="work"] :is(#view-home, #tableau, [data-place]) *,
+:root[data-room-mode="work"] :is(#view-home, #tableau, [data-place], .house-light, .stage, #view-home *, #tableau *, [data-place] *)::before,
+:root[data-room-mode="work"] :is(#view-home, #tableau, [data-place], .house-light, .stage, #view-home *, #tableau *, [data-place] *)::after {
+  animation-play-state: paused !important;
+}
+
+/* The crossing replaces the legacy 780 ms door leaves and route fades, in both modes:
+   work views cut in at once, and the house gets the short veil below instead. */
+#doorway.doorway { display: none !important; }
+html:is(.is-hash-move, .is-doorway) .stage .view { animation: none !important; }
+
+/* One inert veil. It never takes a pointer, never holds focus, and is hidden between crossings.
+   Its looks are place-only: in work it has nothing to paint. */
+.crossing-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--wave-z-crossing, 50);
+  pointer-events: none;
+  opacity: 0;
+  contain: strict;
+  will-change: opacity, transform;
+}
+:root[data-room-mode="place"] .crossing-veil[data-kind="door"] {
+  background:
+    radial-gradient(ellipse 14% 44% at 50% 54%, rgb(255 226 170 / 0.62), rgb(255 196 120 / 0.2) 55%, transparent 78%),
+    radial-gradient(ellipse 60% 70% at 50% 54%, rgb(255 190 110 / 0.12), transparent 70%);
+}
+:root[data-room-mode="place"] .crossing-veil[data-kind="home"] {
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 60%, rgb(255 200 130 / 0.18), transparent 70%),
+    rgb(10 11 14 / 0.55);
+}
+:root[data-room-mode="place"] .crossing-veil[data-kind="entrance"] {
+  background: radial-gradient(ellipse 30% 55% at 50% 58%, rgb(255 222 160 / 0.5), rgb(255 190 110 / 0.14) 60%, transparent 80%);
+}
+:root[data-room-mode="place"] .crossing-veil[data-kind="area"] {
+  background: linear-gradient(100deg, transparent 20%, rgb(255 214 150 / 0.14) 50%, transparent 80%);
+}
+:root[data-room-mode="place"] .crossing-veil[data-kind="time"] {
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, color-mix(in srgb, var(--crossing-tint, #ffc56e) 28%, transparent), transparent 75%);
+}
+
+/* The crossing's own controls sit on gunmetal faces at every hour (the legacy hour tokens run warm),
+   with an edge that holds 3:1 against the lightest strip (9:00) and the darkest surface. */
+:root {
+  --crossing-face: #1c1f25;
+  --crossing-face-hover: #262a32;
+  --crossing-edge: #b4b9c4;
+}
+
+/* Mode pill: one switch labelled Work, at the right end of the Honest Now strip, in normal flow.
+   No transition: it cuts. */
+.crossing-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  margin: 2px 0 2px auto;
+  padding: 0 10px 0 7px;
+  border: 1px solid var(--crossing-edge);
+  border-radius: 999px;
+  background: var(--crossing-face);
+  color: #f4f1ea; /* #c8c6d0 fell to 4.29:1 on the 9:00 strip */
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.crossing-pill:hover { background: var(--crossing-face-hover); }
+.crossing-pill:focus-visible { outline: 2px solid #f1c86a; outline-offset: 2px; }
+.crossing-track {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  border-radius: 7px;
+  background: #3a3f4a;
+  box-shadow: inset 0 0 0 1px #b4b9c4;
+}
+.crossing-track i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c8c6d0;
+}
+.crossing-pill[aria-checked="true"] .crossing-track { background: #c8c6d0; box-shadow: none; }
+.crossing-pill[aria-checked="true"] .crossing-track i { background: #14161a; transform: translateX(10px); }
+.crossing-pill kbd {
+  padding: 0 4px;
+  border: 1px solid #8a909c;
+  border-radius: 4px;
+  color: #f4f1ea;
+  font: 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 720px) {
+  .crossing-pill { min-height: 44px; min-width: 44px; }
+  .crossing-pill kbd { display: none; }
+  /* A held thread fills the phone and covers the header: the switch rides above it, top right,
+     clear of the help corner, and the thread title wraps short of it. */
+  html.is-held .crossing-pill {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 64px;
+    z-index: var(--wave-z-crossing, 50);
+    background: var(--crossing-face);
+  }
+  html.is-held #thread-head h2 { padding-right: 132px; }
+}
+
+/* Palette commands ("Go to room", "Go to work") in the command palette box. */
+.crossing-commands { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
+.crossing-commands button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--crossing-edge);
+  border-radius: 8px;
+  background: var(--crossing-face);
+  color: #f4f1ea;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.crossing-commands button:hover { background: var(--crossing-face-hover); }
+.crossing-commands button:focus-visible { outline: 2px solid #f1c86a; outline-offset: 2px; }
+
+/* Leaving the entrance: the tableau's own fade is capped at the crossing's 160 ms, and with
+   motion reduced or Themed transitions off it is gone at once (it already takes no pointer). */
+:root[data-motion="full"] #tableau.is-leaving { animation: tableau-leave 160ms ease forwards !important; }
+
+/* W0's data-motion already folds in the OS preference and an explicit Full or Reduced pick;
+   data-crossing="off" adds Themed transitions off. */
+:root:is([data-motion="reduced"], [data-crossing="off"]) .crossing-veil { display: none !important; }
+:root:is([data-motion="reduced"], [data-crossing="off"]) #tableau.is-leaving { visibility: hidden !important; animation: none !important; }

@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Agent Room</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/app.css">
+<link rel="stylesheet" href="/ui/house-hours.css">
+<link rel="stylesheet" href="/ui/hearth-paper.css">
+<link rel="stylesheet" href="/ui/fight-stopped.css">
+<link rel="stylesheet" href="/ui/house-weather.css">
+<link rel="stylesheet" href="/ui/office-strip.css">
+<link rel="stylesheet" href="/ui/cockpit-tokens.css">
+<link rel="modulepreload" href="/ui/app.js">
+<link rel="modulepreload" href="/ui/app-core.js">
+<link rel="modulepreload" href="/ui/chat-visuals.js">
+<link rel="modulepreload" href="/ui/lane11-instant.js">
+<link rel="stylesheet" href="/ui/live-status.css">
+<link rel="stylesheet" href="/ui/now-strip.css">
+<link rel="stylesheet" href="/ui/lane9-inbox.css">
+<link rel="stylesheet" href="/ui/lane5-asks-health.css">
+<link rel="stylesheet" href="/ui/mcp-flow.css">
+<link rel="stylesheet" href="/ui/chat-archive.css">
+<link rel="stylesheet" href="/ui/lane12-voice.css">
+<link rel="stylesheet" href="/ui/acp.css">
+<link rel="stylesheet" href="/ui/house-hearth-night.css">
+<link rel="stylesheet" href="/ui/hearth-pulse.css">
+<link rel="stylesheet" href="/ui/condition-sheet.css">
+<link rel="stylesheet" href="/ui/shelf.css">
+<link rel="stylesheet" href="/ui/toy-slip.css">
+<link rel="stylesheet" href="/ui/table-lease.css">
+<link rel="stylesheet" href="/ui/banner-layers.css">
+<link rel="stylesheet" href="/ui/evening-visit.css">
+<link rel="stylesheet" href="/ui/comm-ground.css">
+<link rel="stylesheet" href="/ui/conversation-space.css">
+<link rel="stylesheet" href="/ui/chat-visuals.css">
+<script type="module">
+import { applyCommGround } from '/ui/comm-ground.js';
+applyCommGround('black');
+</script>
+<link rel="stylesheet" href="/ui/doorway.css">
+<link rel="stylesheet" href="/ui/artifact-room.css">
+<link rel="stylesheet" href="/ui/stay.css">
+<link rel="stylesheet" href="/ui/transition-frames.css">
+<link rel="stylesheet" href="/ui/circle-close.css">
+<link rel="stylesheet" href="/ui/seat-presence.css">
+<link rel="stylesheet" href="/ui/circle-presence.css">
+<link rel="stylesheet" href="/ui/circle-ring.css">
+<link rel="stylesheet" href="/ui/circle-empty.css">
+<link rel="stylesheet" href="/ui/circle-open.css">
+<link rel="stylesheet" href="/ui/cockpit-a11y.css">
+<link rel="stylesheet" href="/ui/tableau.css">
+<link rel="stylesheet" href="/ui/window-light.css">
+<link rel="stylesheet" href="/ui/seat-rest.css">
+<link rel="stylesheet" href="/ui/seat-lean.css">
+<link rel="stylesheet" href="/ui/window-flood.css">
+<link rel="stylesheet" href="/ui/hearth-settle.css">
+<link rel="stylesheet" href="/ui/seat-status.css">
+<link rel="stylesheet" href="/ui/proof-chip.css">
+<link rel="stylesheet" href="/ui/park.css">
+<link rel="stylesheet" href="/ui/fit.css">
+<link rel="stylesheet" href="/ui/mobile.css">
+<script>
+(function () {
+  var hash = location.hash;
+  if (hash && hash !== '#/' && hash !== '#') return;
+  var url = new URL(location.href);
+  if (url.searchParams.get('entry') === 'room') {
+    url.searchParams.delete('entry');
+    history.replaceState(history.state, '', url);
+    return;
+  }
+  var root = document.documentElement;
+  root.classList.add('tableau-open');
+  var seed = Math.random();
+  root.dataset.tableauSeed = seed.toFixed(6);
+  root.style.setProperty('--tableau-lean', ((seed - 0.5) * 1.6).toFixed(3) + 'deg');
+  root.style.setProperty('--tableau-lamp', (16 + (seed - 0.5) * 10).toFixed(2) + '%');
+  function fract(n) { return n - Math.floor(n); }
+  function unit(index) {
+    return fract(Math.sin(seed * 12.9898 + index * 78.233) * 43758.5453);
+  }
+  for (var i = 0; i < 8; i += 1) {
+    root.style.setProperty('--n' + i + '-x', ((unit(i) - 0.5) * 14).toFixed(2) + 'px');
+    root.style.setProperty('--n' + i + '-y', ((unit(i + 40) - 0.5) * 8).toFixed(2) + 'px');
+    root.style.setProperty('--n' + i + '-r', ((unit(i + 80) - 0.5) * 2.4).toFixed(2) + 'deg');
+  }
+  var hour = Number(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    hour: 'numeric',
+    hourCycle: 'h23',
+  }).format(new Date()));
+  if (hour === 24) hour = 0;
+  var phase = 'night';
+  if (hour >= 7 && hour < 12) phase = 'morning';
+  else if (hour >= 12 && hour < 17) phase = 'afternoon';
+  else if (hour >= 17 && hour < 18) phase = 'last-light';
+  root.dataset.tableauPhase = phase;
+  var house = 'night';
+  if (hour >= 6 && hour < 12) house = 'morning';
+  else if (hour >= 12 && hour < 17) house = 'afternoon';
+  else if (hour >= 17 && hour < 21) house = 'evening';
+  root.dataset.house = house;
+})();
+</script>
+<script>
+// Wave 1 boot guard. The wave stage (src/ui/wave/stage/) replaces the old entrance room, but it mounts
+// one to five seconds after first paint. While html.wave-boot is set, the old room and title stay hidden
+// (the kicker and Enter still show), so neither a cold load nor an early return to the entrance flashes
+// them. The guard lifts once the stage has rendered its world and its stylesheet has loaded, or as soon
+// as the manifest answers with no stage. The first screen runs no timer: the 8 s fallback below is CSS,
+// and its end stops this watcher.
+(function () {
+  var root = document.documentElement;
+  if (!window.fetch || !window.MutationObserver) return;
+  root.classList.add('wave-boot');
+  var stageCss = null; // unknown until the manifest answers; then its stylesheet path, or false
+  var observer = new MutationObserver(check);
+  function stop() {
+    observer.disconnect();
+    document.removeEventListener('load', check, true);
+    document.removeEventListener('animationend', fallen, true);
+  }
+  function lift() {
+    stop();
+    root.classList.remove('wave-boot');
+  }
+  // 8 s have passed (the watch animation on <html> always runs, even when the entrance is hidden).
+  // Stop watching; wave-boot stays, so a partial mount keeps the old room shown.
+  function fallen(event) {
+    if (event.animationName === 'wave-boot-watch') stop();
+  }
+  function check() {
+    if (!root.classList.contains('wave-boot')) return;
+    if (!root.classList.contains('ws-on') || !document.querySelector('#tableau .ws-world')) return;
+    var sheet = document.querySelector('link[href="/ui/wave/stage/index.css"]');
+    if (sheet ? !sheet.sheet : stageCss !== false) return;
+    lift();
+  }
+  observer.observe(root, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+  document.addEventListener('load', check, true);
+  document.addEventListener('animationend', fallen, true);
+  // Only a manifest that answers and lists no stage lifts the guard early. A failed read or an HTTP
+  // error leaves the CSS fallback in charge: the loader may still mount the stage.
+  fetch('/api/wave/manifest').then(function (response) {
+    return response.ok ? response.json() : null;
+  }).then(function (manifest) {
+    if (!manifest || !Array.isArray(manifest.mounts)) return;
+    var stage = manifest.mounts.filter(function (lane) { return lane.dir === 'stage' && lane.js; })[0];
+    if (!stage) { lift(); return; }
+    stageCss = stage.css || false;
+    check();
+  }, function () {});
+})();
+</script>
+<style>
+/* Wave 1 glue: no lane owns this page. The boot guard above sets wave-boot. If the stage never
+   finishes (absent, slow, or a partial mount that set ws-on and threw), the old room and title come
+   back 8 s after first paint: a zero-length animation with a delay, so no script timer runs. */
+/* Until the stage mounts, the entrance shows the stage's own backdrop (stage/index.css), not the legacy
+   lamp and hearth glows. The [data-tableau-phase] twin outranks the per-phase backgrounds the head sets. */
+html.wave-boot #tableau,
+html.wave-boot[data-tableau-phase] #tableau { background: #101216; }
+html.wave-boot #tableau .tableau-room,
+html.wave-boot #tableau-title { visibility: hidden; animation: wave-boot-fallback 0s linear 8s forwards; }
+html.wave-boot.ws-on:not(:has(#tableau .ws-world)) #tableau .tableau-room { display: block; }
+@keyframes wave-boot-fallback { to { visibility: visible; } }
+html.wave-boot { animation: wave-boot-watch 0s linear 8s; }
+@keyframes wave-boot-watch { to { visibility: visible; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div id="tableau" role="dialog" aria-modal="true" aria-labelledby="tableau-title">
+  <div class="tableau-room" aria-hidden="true">
+    <div class="tableau-window"></div>
+    <div class="tableau-hearth"><div class="tableau-ember"></div></div>
+    <div class="tableau-lamp">
+      <div class="tableau-lamp-glow"></div>
+      <div class="tableau-shade"></div>
+      <div class="tableau-stem"></div>
+      <div class="tableau-base"></div>
+    </div>
+    <div class="tableau-floor"></div>
+    <div class="tableau-rug"></div>
+    <ol class="tableau-seats" data-tableau-seats>
+      <li class="tableau-seat" data-seat="claude" data-presence="asleep" style="--agent:#d08a4c; --arc-y:-20px; --arc-s:.8; --pose-r:-7deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">Claude Hub</p>
+      </li>
+      <li class="tableau-seat" data-seat="architect" data-presence="idle" style="--agent:#6e8eae; --arc-y:-10px; --arc-s:.9; --pose-r:-4deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="prop napkin"></i>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">Architect</p>
+      </li>
+      <li class="tableau-seat" data-seat="scout" data-presence="idle" data-pose="out" style="--agent:#e06ca0; --arc-y:-2px; --arc-s:.98; --pose-r:-1deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">Scout</p>
+      </li>
+      <li class="tableau-seat" data-seat="grok" data-presence="online" style="--agent:#e2b34d; --arc-y:14px; --arc-s:1.14; --pose-r:0deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">TOP DAWG</p>
+      </li>
+      <li class="tableau-seat" data-seat="gpt" data-presence="online" style="--agent:#3dbe86; --arc-y:-2px; --arc-s:.98; --pose-r:1deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="prop folder"></i>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">ChatGPT Dot</p>
+      </li>
+      <li class="tableau-seat" data-seat="steward" data-presence="idle" style="--agent:#c084fc; --arc-y:-10px; --arc-s:.9; --pose-r:4deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">Floor Steward</p>
+      </li>
+      <li class="tableau-seat" data-seat="eggbot" data-presence="idle" style="--agent:#5ec8d8; --arc-y:-20px; --arc-s:.8; --pose-r:7deg">
+        <div class="tableau-chair">
+          <i class="post left"></i><i class="post right"></i><i class="back"></i>
+          <div class="tableau-person">
+            <div class="head"><i class="eye"></i><i class="eye"></i></div>
+            <div class="torso"></div>
+            <div class="hands"><i></i><i></i></div>
+          </div>
+          <i class="prop specimen"></i>
+          <i class="armrest"></i><i class="cushion pillow"></i><i class="trousers"></i><i class="legs"></i>
+        </div>
+        <p class="tableau-name">dr eggbot</p>
+      </li>
+    </ol>
+  </div>
+  <div class="tableau-copy">
+    <p class="tableau-kicker">Agent Room</p>
+    <h1 class="tableau-title" id="tableau-title">The room is sitting.</h1>
+    <p id="tableau-described" class="sr">Claude Hub, Architect, Scout, TOP DAWG, ChatGPT Dot, Floor Steward, and dr eggbot are in their chairs.</p>
+  </div>
+  <button type="button" id="tableau-enter" autofocus aria-describedby="tableau-described">
+    <span class="tableau-cue">Enter</span>
+    <span class="sr"> the chat</span>
+  </button>
+</div>
+<header class="room-header">
+ <div class="top">
+  <a class="brand" href="#/">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <strong>Agent Room</strong>
+  </a>
+  <p id="house-light" class="house-light" aria-live="polite"></p>
+  <form class="search" role="search">
+    <label class="sr" for="q">Search projects and threads</label>
+    <input id="q" type="search" placeholder="Search projects and threads" autocomplete="off">
+    <kbd id="palette-trigger" role="button" tabindex="0" aria-label="Open command palette" aria-haspopup="dialog">⌘K</kbd>
+  </form>
+  <p class="count" id="count">Agents</p>
+  <div class="lane5-asks-health" role="group" aria-label="Board asks and health" data-state="loading" aria-busy="true">
+    <a id="lane5-asks" target="_blank" rel="noopener noreferrer">
+      <strong>Open asks</strong><span id="lane5-summary">Loading Board…</span>
+    </a>
+    <a id="lane5-health" target="_blank" rel="noopener noreferrer" hidden></a>
+  </div>
+ </div>
+ <nav id="now-strip" class="now-strip" aria-label="Honest Now" data-state="loading" aria-busy="true">
+   <strong>Honest Now</strong>
+   <span data-now-part="status" data-widget-status role="status">Checking Board…</span>
+   <a data-now-part="needs">Needs you</a>
+   <a data-now-part="stuck">Board Now</a>
+   <a data-now-part="inbox" href="#/inbox">Room inbox</a>
+ </nav>
+ <form id="local-notice" class="local-notice" action="#/" autocomplete="off">
+   <p id="local-notice-kept" class="local-notice-kept" role="status" hidden></p>
+   <label for="local-notice-line">Notice</label>
+   <input id="local-notice-line" name="line" maxlength="160" autocomplete="off" placeholder="One line. It stays on this Mac.">
+   <button type="submit" class="ghost">Keep</button>
+   <p id="local-notice-err" class="err" role="alert"></p>
+ </form>
+</header>
+
+<aside class="side" aria-label="Chats and agents">
+  <button type="button" class="ghost" id="lane9-open" aria-haspopup="dialog">Inbox</button>
+  <form id="new-chat" class="new">
+    <p class="label">New chat</p>
+    <p class="hint">Any agent, any project or folder.</p>
+    <div class="pills" id="pills" role="group" aria-label="Agent"></div>
+    <label class="field" for="project">Project or folder</label>
+    <select id="project" name="project">
+      <option value="new">New project</option>
+      <option value="folder">Folder on this Mac</option>
+    </select>
+    <label class="field" id="target-label" for="target">Project name</label>
+    <input id="target" name="target" required placeholder="e.g. agent-room">
+    <p class="err" id="new-err" role="alert"></p>
+    <button type="submit" class="go">+ New chat</button>
+  </form>
+
+  <div class="side-body">
+    <section>
+      <h2>Threads</h2>
+      <nav id="room-threads" aria-label="Threads"></nav>
+    </section>
+    <section>
+      <h2>Projects</h2>
+      <nav id="threads" aria-label="Projects and threads"></nav>
+      <div id="archived-chats"></div>
+    </section>
+    <section class="agents-block">
+      <h2>Agents</h2>
+      <div id="agent-list"></div>
+      <button type="button" class="add" id="open-add">+ Add agent</button>
+      <a class="add acp-link" href="#/acp">ACP agents</a>
+      <a class="add sbs-link" href="/side-by-side">Side by side</a>
+    </section>
+  </div>
+</aside>
+
+<main class="stage" id="main" tabindex="-1">
+  <h1 class="sr">Agent Room</h1>
+  <p id="notice" class="err notice" role="alert" hidden></p>
+  <section id="view-home" class="view" data-after="tableau">
+    <section id="shelf" class="panel shelf" aria-labelledby="shelf-title">
+      <header class="panel-head">
+        <h2 id="shelf-title">The Shelf</h2>
+        <button type="button" id="shelf-toggle" class="ghost" aria-controls="shelf-rows" aria-expanded="false" hidden>Expand Shelf</button>
+      </header>
+      <p id="shelf-empty" class="hint shelf-empty" hidden>Nothing is on the shelf yet. Put this room up first. Name it, say who it is for, and keep the page on this Mac.</p>
+      <ul id="shelf-rows" class="shelf-rows" role="list" aria-label="Shelf pages" data-collapsed tabindex="0"></ul>
+      <details id="shelf-archive" hidden>
+        <summary>Archived pages</summary>
+        <ul id="shelf-archived-rows" class="shelf-rows"></ul>
+      </details>
+      <p id="shelf-err" class="err shelf-empty" role="alert"></p>
+      <details id="shelf-add">
+        <summary>Add a page</summary>
+        <form id="shelf-form" class="shelf-form" action="#/" autocomplete="off">
+          <label class="field" for="shelf-name">Name
+            <input id="shelf-name" name="name" required maxlength="80" autocomplete="off" placeholder="Agent Room">
+          </label>
+          <label class="field" for="shelf-pitch">One-line description
+            <input id="shelf-pitch" name="pitch" required maxlength="160" autocomplete="off" placeholder="Who it is for">
+          </label>
+          <label class="field" for="shelf-page">Local page
+            <input id="shelf-page" name="localUrl" maxlength="300" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:4310">
+          </label>
+          <label class="field" for="shelf-color">Color (#rrggbb)
+            <input id="shelf-color" name="color" spellcheck="false" placeholder="#3dbe86">
+          </label>
+          <label class="field" for="shelf-folder">Folder path
+            <input id="shelf-folder" name="folder" spellcheck="false" placeholder="/Projects/room">
+          </label>
+          <label class="field" for="shelf-steer">Steer line
+            <input id="shelf-steer" name="steer" placeholder="What to do next">
+          </label>
+          <label class="shelf-parked" for="shelf-parked">
+            <input id="shelf-parked" name="parked" type="checkbox">
+            Parked
+          </label>
+          <button type="submit" class="go">Put it on the shelf</button>
+        </form>
+      </details>
+    </section>
+    <section id="house-glance" class="house-glance" aria-label="House glance" data-state="loading">
+      <div class="glance-seats" aria-label="Seats"></div>
+      <ul class="glance-marks" aria-label="Live, debate, blocker, merged"></ul>
+      <p class="hint" data-glance-status>Loading the glance…</p>
+    </section>
+    <section id="house" class="house" aria-labelledby="house-title" data-sky="sun">
+      <h2 id="house-title" class="sr">House</h2>
+      <header class="house-clock">
+        <p class="kicker">Pacific</p>
+        <time id="house-clock"></time>
+        <p id="house-phase" aria-live="polite"></p>
+        <p id="house-weather" class="house-weather" data-sky="sun">Sun</p>
+        <p id="house-flood" class="house-flood" role="status" hidden></p>
+      </header>
+      <ol id="house-timeline" class="house-timeline" aria-label="Day"></ol>
+      <p id="house-watcher" class="house-watcher">The watcher is watching this project only. Landed: Nothing landed. Still open: Nothing open.</p>
+      <section id="office-strip" class="office-strip" aria-labelledby="office-strip-title">
+        <h2 id="office-strip-title" class="kicker">Offices</h2>
+        <ol class="offices">
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/grok" data-office="grok" style="--office: #e2b34d" title="TOP DAWG, deal">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">TOP DAWG</span>
+              <span class="office-word">deal</span>
+            </a>
+          </li>
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/claude" data-office="claude" style="--office: #d08a4c" title="Claude Hub, record">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">Claude Hub</span>
+              <span class="office-word">record</span>
+            </a>
+          </li>
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/gpt" data-office="gpt" style="--office: #3dbe86" title="ChatGPT Dot, proof">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">ChatGPT Dot</span>
+              <span class="office-word">proof</span>
+            </a>
+          </li>
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/architect" data-office="architect" style="--office: #6e8eae" title="Architect, napkin">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">Architect</span>
+              <span class="office-word">napkin</span>
+            </a>
+          </li>
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/scout" data-office="scout" style="--office: #e06ca0" title="Scout, lead">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">Scout</span>
+              <span class="office-word">lead</span>
+            </a>
+          </li>
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/steward" data-office="steward" style="--office: #c084fc" title="Floor Steward, stamp">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">Floor Steward</span>
+              <span class="office-word">stamp</span>
+            </a>
+          </li>
+          <li>
+            <a class="office" data-door="artifact" href="#/agents/eggbot" data-office="eggbot" style="--office: #5ec8d8" title="dr eggbot, specimen">
+              <span class="office-room" aria-hidden="true"><span class="office-window"></span><span class="office-desk"></span></span>
+              <span class="office-name">dr eggbot</span>
+              <span class="office-word">specimen</span>
+            </a>
+          </li>
+        </ol>
+      </section>
+      <div id="live-presence" class="house-rooms">
+        <section class="house-room house-porch" id="room-porch" data-room="porch" data-hook="porch" data-dim="true" aria-labelledby="porch-title">
+          <header>
+            <p class="kicker">Arrival and rest</p>
+            <h2 id="porch-title">Porch</h2>
+            <p class="house-lit" hidden>Lit</p>
+          </header>
+          <p class="house-purpose">Arrival and rest.</p>
+          <div class="house-room-body" data-room-body="porch" aria-label="Porch">
+            <p class="hint house-empty">No one is on the porch.</p>
+          </div>
+        </section>
+        <section class="house-room house-table" id="room-table" data-room="table" data-hook="table" aria-labelledby="table-title">
+          <header>
+            <p class="kicker">The day's work</p>
+            <h2 id="table-title">Table</h2>
+            <p class="house-lit" hidden>Lit</p>
+          </header>
+          <p class="house-purpose">The day's work.</p>
+          <div id="table-papers" class="house-papers">
+            <article id="toy-slip" class="toy-slip" data-house-object="slip" aria-labelledby="toy-slip-title" hidden>
+              <p class="kicker" id="toy-slip-title">Toy slip</p>
+              <ol id="toy-slip-lines" aria-live="polite"></ol>
+            </article>
+            <div id="table-leases" class="table-leases" hidden></div>
+          </div>
+          <p id="table-lease-status" class="hint" role="status"></p>
+          <!--HOUSE_TELL-->
+          <form id="toy-slip-form" class="toy-slip-form" action="#/" autocomplete="off">
+            <div class="field">
+              <label for="toy-slip-seat">Seat</label>
+              <select id="toy-slip-seat" name="seat" required></select>
+            </div>
+            <div class="field">
+              <label for="toy-slip-object">Object</label>
+              <select id="toy-slip-object" name="object" required></select>
+            </div>
+            <button type="submit" class="ghost" id="toy-slip-leave">Leave the slip</button>
+          </form>
+          <p id="toy-slip-status" class="hint" role="status"></p>
+          <div class="house-room-body" data-room-body="table" aria-label="Table">
+            <p class="hint house-empty">No one is at the table.</p>
+          </div>
+        </section>
+        <section class="house-room house-hearth" data-room="hearth" data-hook="hearth" aria-labelledby="hearth-title">
+          <header>
+            <p class="kicker">Talk or decide</p>
+            <h2 id="hearth-title">Hearth</h2>
+            <p class="house-lit" hidden>Lit</p>
+          </header>
+          <p class="house-purpose">Where people sit to talk or decide.</p>
+          <div class="house-circle" id="house-circle" data-joined="false">
+            <button type="button" class="ghost" id="join-circle" data-hook="join-circle">Join the circle</button>
+            <p id="circle-count" class="hint circle-count"></p>
+            <p id="circle-status" class="hint" role="status"></p>
+            <p id="circle-open" class="hint circle-open" role="status" hidden></p>
+          </div>
+          <p id="hearth-morning" class="hearth-line" hidden></p>
+          <article id="hearth-paper" class="hearth-paper" data-house-object="paper" aria-labelledby="hearth-paper-title">
+            <h3 id="hearth-paper-title">Hearth paper</h3>
+            <p class="hearth-line" id="hearth-idea-line"><span class="kicker">Idea</span> <span id="hearth-idea"></span></p>
+            <p class="hearth-line" id="hearth-second-line"><span class="kicker" id="hearth-second-label">Outcome</span> <span id="hearth-second"></span></p>
+            <p class="hearth-line" id="hearth-stopped-line" data-stopped="false">stopped</p>
+            <form id="hearth-paper-form" autocomplete="off">
+              <div class="field" id="hearth-text-field">
+                <label for="hearth-text" id="hearth-text-label">Idea</label>
+                <input id="hearth-text" name="text" maxlength="160" autocomplete="off" placeholder="One line. It names no one.">
+              </div>
+              <div class="field" id="hearth-pass-field" hidden>
+                <label for="hearth-pass">Outcome or split</label>
+                <select id="hearth-pass" hidden>
+                  <option value="outcome">Outcome</option>
+                  <option value="split">Split</option>
+                </select>
+              </div>
+              <div class="hearth-actions">
+                <button type="submit" class="ghost" id="hearth-write">Write the line</button>
+                <button type="button" class="ghost" id="hearth-stop">Stop</button>
+              </div>
+            </form>
+            <p id="hearth-paper-status" class="hint" role="status"></p>
+          </article>
+          <div class="house-room-body" data-room-body="hearth" aria-label="Hearth">
+            <p class="hint house-empty">No one is sitting.</p>
+          </div>
+        </section>
+        <section class="house-room house-night-desk" data-room="night-desk" data-hook="night-desk" aria-labelledby="night-desk-title">
+          <header>
+            <p class="kicker">After dark</p>
+            <h2 id="night-desk-title">Night desk</h2>
+            <p class="house-lit" hidden>Lit</p>
+          </header>
+          <p class="house-purpose">What stays out after dark.</p>
+          <p id="night-desk-lamp" class="house-lamp" role="status">Lamp out</p>
+          <div id="night-desk-papers" class="house-papers"></div>
+          <div class="house-room-body" data-room-body="night-desk" aria-label="Night desk">
+            <p class="hint house-empty">No one is at the desk.</p>
+          </div>
+        </section>
+      </div>
+      <div id="house-hours" class="house-hours">
+        <form id="house-note-form" class="house-note-row" data-hook="table-note" action="#/" autocomplete="off">
+          <div class="field">
+            <label for="house-note">Table note</label>
+            <input id="house-note" disabled name="value" maxlength="160" autocomplete="off" placeholder="One line for whoever is home">
+          </div>
+          <button type="submit" class="ghost" disabled>Leave the note</button>
+        </form>
+        <p id="house-note-place" class="hint"></p>
+        <p id="house-note-line" class="house-note is-empty" data-house-object="note" data-label="table" data-place="table">Loading note…</p>
+        <p id="house-brief-place" class="hint">The brief stays where it is.</p>
+        <div class="house-rituals" role="group" aria-label="House hours">
+          <button type="button" id="open-the-house" class="ghost" data-hook="open-the-house">Open the house</button>
+          <button type="button" id="last-light" class="ghost" data-hook="last-light">Last light</button>
+          <p class="hint">Pressed by hand. Nothing here runs on a timer.</p>
+        </div>
+        <p id="house-status" class="hint" role="status"></p>
+        <div id="house-transcript" class="house-transcript" role="log" aria-label="House lines"></div>
+      </div>
+    </section>
+    <section id="condition-sheet" class="condition-sheet" aria-label="Condition sheet">
+      <h2>Condition</h2>
+      <ul>
+        <li data-line="open"><b>Open</b> Nothing open.</li>
+        <li data-line="landed"><b>Landed</b> Nothing landed.</li>
+        <li data-line="quiet"><b>Quiet</b> The house is quiet.</li>
+      </ul>
+    </section>
+    <morning-brief></morning-brief>
+    <section class="panel" id="panel-room" data-status="live" aria-labelledby="room-title">
+      <header class="panel-head">
+        <div>
+          <p class="kicker">Room</p>
+          <h2 id="room-title">Who's here</h2>
+        </div>
+      </header>
+      <p class="room-hint hint">The rooms above are who's here. Pick an agent on the left and start a chat, or open the Inbox to see what's waiting.</p>
+      <div class="shared-entry">
+        <button type="button" class="ghost" id="open-shared" data-door="circle">Shared thread</button>
+        <p class="hint" id="shared-hint">Mention who should answer. The others stay quiet.</p>
+        <p id="circle-empty" class="hint circle-empty" role="status" hidden></p>
+      </div>
+    </section>
+  </section>
+
+  <section id="view-thread" class="view" hidden>
+    <header class="thread-head" id="thread-head"></header>
+    <ul id="sitting-handoff" class="sitting-handoff" aria-label="Handoff" hidden>
+      <li data-handoff="queued">Queued</li>
+      <li data-handoff="running">Running</li>
+      <li data-handoff="review">Review</li>
+      <li data-handoff="done">Done</li>
+    </ul>
+    <div id="log" class="log" role="log" aria-live="polite" aria-label="Messages"></div>
+    <div id="sitting-cards" class="sitting-cards" aria-live="polite" aria-label="Yes or no in this sitting"></div>
+    <div class="voice-strip">
+      <label class="switch"><input type="checkbox" id="voice-auto"> Auto-read replies</label>
+      <span id="voice-status" role="status"></span>
+    </div>
+    <p id="send-err" class="err send-error" role="alert" hidden></p>
+    <form class="composer" id="composer">
+    <label class="sr" for="text">Message</label>
+    <textarea id="text" placeholder="Message this agent…" aria-describedby="composer-hint"></textarea>
+    <button type="button" id="voice-mic" class="voice-control" aria-pressed="false" hidden><span aria-hidden="true">🎙</span>Dictate</button>
+    <button type="submit" id="send">Send</button>
+  </form>
+  <p id="composer-hint" class="hint composer-hint">Enter sends. Shift+Enter starts a new line.</p>
+  </section>
+
+  <section id="view-agent" class="view" hidden>
+    <div id="profile" class="profile"></div>
+  </section>
+
+  <section id="view-room-inbox" class="view rail-live" aria-labelledby="room-inbox-title" hidden></section>
+  <section id="view-acp" class="view" hidden></section>
+</main>
+
+<aside class="rail" aria-label="Room activity and tools">
+  <section id="mcp-flow" class="mcp-flow" aria-label="Flow" aria-live="polite"></section>
+  <section class="panel live-status-awareness" aria-labelledby="live-status-awareness-title" data-state="loading" aria-busy="true">
+    <header class="panel-head">
+      <h2 id="live-status-awareness-title">Awareness</h2>
+      <nav aria-label="Factory views">
+        <a id="live-status-board-link" hidden>Board</a>
+        <a id="live-status-deck-link" hidden>Deck</a>
+      </nav>
+    </header>
+    <p id="live-status-source" class="live-status-source" role="status" data-widget-status>Loading Board activity…</p>
+    <ul id="live-status-awareness" class="live-status-list"></ul>
+    <p id="live-status-build-summary" class="live-status-meta" hidden></p>
+  </section>
+  <section class="panel rail-panel" id="panel-coordinator" data-status="live" aria-labelledby="coord-title">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">Coordinator</p>
+        <h2 id="coord-title">Claims and handoffs</h2>
+      </div>
+    </header>
+    <p class="hint coord-hint">Who has claimed what, what's waiting on what, and how long each claim has left.</p>
+    <a class="ghost coord-open" href="/coordinator">Open Coordinator</a>
+  </section>
+  <section class="panel rail-panel" id="panel-slate" data-status="live" aria-labelledby="slate-title">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">Slate</p>
+        <h2 id="slate-title">Shared mind</h2>
+      </div>
+    </header>
+    <p class="hint coord-hint">Memory, claims, corrections, and taste. Nothing here posts, wakes, or approves.</p>
+    <a class="ghost coord-open" href="/slate">Open Slate</a>
+  </section>
+  <section id="rail-inbox" class="rail-live" hidden aria-labelledby="inbox-title"></section>
+  <section id="rail-mentions" class="rail-live" hidden aria-labelledby="mentions-title"></section>
+</aside>
+
+
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form" method="dialog">
+    <header>
+      <h2 id="add-title">Add an agent</h2>
+      <p>One entry. It gets a profile, a color, and its own space. No code change.</p>
+    </header>
+    <label class="field" for="add-name">Name</label>
+    <input id="add-name" required placeholder="Scribe">
+    <label class="field" for="add-id">Id</label>
+    <input id="add-id" required pattern="[a-z][a-z0-9\-]{0,31}" placeholder="scribe">
+    <label class="field" for="add-role">Role</label>
+    <input id="add-role" placeholder="Writes the notes">
+    <label class="field" for="add-color">Color</label>
+    <input id="add-color" type="color" value="#7aa2f7">
+    <label class="switch" for="add-guest"><input id="add-guest" type="checkbox"> Guest, no login</label>
+    <div id="add-bot">
+    <fieldset>
+      <legend>Grades</legend>
+      <div id="add-grades" class="checks"></div>
+    </fieldset>
+    <div class="split">
+      <label class="field">Default grade
+        <select id="add-grade"></select>
+      </label>
+      <label class="field">Effort
+        <select id="add-effort"></select>
+      </label>
+    </div>
+    </div>
+    <p class="err" id="add-err" role="alert"></p>
+    <div class="choices">
+      <button type="submit" class="go">Add</button>
+      <button type="button" class="ghost" id="add-cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="voice-call" aria-labelledby="voice-call-title" closedby="closerequest">
+  <h2 id="voice-call-title">Call</h2>
+  <p class="hint">Audio stays on this Mac. Transcripts are saved as room messages.</p>
+  <p class="voice-call-status" role="status"></p>
+  <div class="voice-transcript" role="log" aria-label="Call transcript"></div>
+  <footer class="voice-actions">
+    <a class="ghost" hidden>Open thread</a>
+    <button type="button" class="go" autofocus>End call</button>
+  </footer>
+</dialog>
+<script src="/ui/app.js" type="module"></script>
+<script src="/ui/hearth-paper.js" type="module"></script>
+<script src="/ui/fight-stopped.js" type="module"></script>
+<script src="/ui/lane9-inbox.js" type="module"></script>
+<script src="/ui/mention-wake.js" type="module"></script>
+<script src="/ui/lane5-asks-health.js" type="module"></script>
+<script src="/ui/acp.js" type="module"></script>
+<script src="/ui/hearth-pulse.js" type="module"></script>
+<script src="/ui/seat-status.js" type="module"></script>
+<script src="/ui/proof-chip.js" type="module"></script>
+<script src="/ui/park.js" type="module"></script>
+<script src="/ui/wave/core/mount.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+.lane5-asks-health {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: min(48vw, 44rem);
+  font-size: 12px;
+}
+
+.lane5-asks-health a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 5px 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lane5-asks-health a[href]:hover { border-color: var(--text-muted); }
+#lane5-asks { min-width: 0; }
+#lane5-summary { overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+#lane5-health[data-health="ok"] { color: var(--sev-ok); }
+#lane5-health[data-health="degraded"] { color: var(--sev-needs-you); }
+#lane5-health[data-health="down"] { color: var(--sev-down); }
+
+@media (max-width: 760px) {
+  body:has(.lane5-asks-health) { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .top:has(.lane5-asks-health) { flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+  .top:has(.lane5-asks-health) .brand { min-width: 0; }
+  .top:has(.lane5-asks-health) .search { flex: 1 0 100%; order: 1; }
+  .lane5-asks-health { flex: 1 0 100%; max-width: 100%; order: 2; }
+}

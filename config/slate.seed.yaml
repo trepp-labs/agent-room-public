@@ -1,0 +1,49 @@
+# Supplies initial rows until the first saved change.
+# Saved changes and seat claims survive a restart.
+lines:
+  - id: mem-1
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "The room listens on `127.0.0.1` only. The port is 4310 unless `PORT` is set. One server."
+  - id: mem-2
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    retired: true
+    text: "Approvals stay on the Deck. A slate line does not grant a spend, a contact, or a share."
+  - id: mem-3
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "Ask Warren before any paid spend."
+  - id: mem-4
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "Ghost is out. claw-code may be studied for design and is never copied."
+  - id: mem-5
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "The daily summary stays on hub-ask issue #565."
+  - id: mem-6
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "Warren picks the grade bindings in `config/grades.yaml`. Prompts and the UI show the grade letter and the effort."
+  - id: mem-7
+    kind: memory
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "On hub-ask the room signs as seat `agent-room` with the PEM kept on the Mac. It refuses the `claude-hub` and `grok-bot` keys. It refuses to speak as `warren`."
+  - id: taste-1
+    kind: taste
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "Keep the work fun, varied, and useful in more than one way."
+  - id: taste-2
+    kind: taste
+    by: seed
+    at: "2026-12-01T17:00:00.000Z"
+    text: "The live view should look polished and lively."

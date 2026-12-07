@@ -1,0 +1,41 @@
+/* An open lease on the table. The path is text. It is not a control. */
+
+.table-leases {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table-leases[hidden] { display: none; }
+
+.table-lease {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.table-lease .kicker { margin: 0 0 4px; }
+
+.table-lease h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.table-lease p { margin: 4px 0 0; }
+
+.table-lease .handoff {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.table-lease [data-lease-part="folder"] {
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}

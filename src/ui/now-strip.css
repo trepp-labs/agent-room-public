@@ -1,0 +1,91 @@
+.room-header { grid-column: 1 / -1; }
+
+.now-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 3px 14px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-xs, 12px);
+}
+
+.now-strip strong, .now-strip a { color: var(--text); }
+.now-strip a, .now-strip .now-retry { min-block-size: 24px; min-inline-size: 24px; }
+.now-strip a { padding: 4px 0; text-underline-offset: 3px; }
+.now-strip .widget-status-msg, .now-strip .widget-status time,
+.now-strip[data-stuck="true"] [data-now-part="stuck"] { color: #f4f1ea; }
+.now-strip .now-checked { margin-left: 0; }
+.now-strip[data-state="error"] [data-widget-status] time { display: none; }
+.now-strip .now-retry {
+  padding: 0 8px;
+  color: #f4f1ea;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.now-strip .now-retry[aria-disabled="true"] { cursor: wait; }
+#view-room-inbox { overflow: auto; }
+
+#agent-list {
+  --roster-reserve: 93rem;
+  --roster-placeholder: color-mix(in srgb, #c8c6d0 24%, transparent);
+}
+
+@media (max-width: 720px) {
+  #agent-list { --roster-reserve: 89rem; }
+}
+
+/* Reserve the stock roster size through its first paint. */
+#agent-list:has(> .roster-loading, > .agent-row:nth-child(7)) {
+  min-block-size: var(--roster-reserve);
+}
+
+.roster-loading, .roster-error, .glance-error {
+  padding: 7px 8px;
+  color: #c8c6d0;
+  font-size: var(--fs-xs, 12px);
+}
+
+.glance-error { margin: 0; }
+.glance-error:not(:has(+ #agent-list .seat-glance)) { display: none; }
+
+.roster-loading {
+  display: flex;
+  flex-direction: column;
+  block-size: var(--roster-reserve);
+}
+
+.roster-skeleton {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  margin-block-start: 12px;
+}
+
+.roster-skeleton > div {
+  background:
+    radial-gradient(circle at 11px 24px, var(--roster-placeholder) 10px, transparent 11px),
+    linear-gradient(var(--roster-placeholder), var(--roster-placeholder)) 30px 15px / 46% 9px,
+    linear-gradient(var(--roster-placeholder), var(--roster-placeholder)) 30px 31px / 68% 7px,
+    linear-gradient(var(--roster-placeholder), var(--roster-placeholder)) 30px 46px / 54% 7px,
+    linear-gradient(var(--roster-placeholder), var(--roster-placeholder)) 30px 61px / 34% 7px;
+  background-repeat: no-repeat;
+}
+
+#agent-list .seat-glance {
+  display: block;
+  min-block-size: 1.5em;
+}
+
+#agent-list .glance-loading::after {
+  content: '';
+  display: block;
+  inline-size: 55%;
+  block-size: 7px;
+  margin-block-start: 5px;
+  border-radius: 3px;
+  background: var(--roster-placeholder);
+}

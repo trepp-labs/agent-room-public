@@ -1,0 +1,174 @@
+.shelf { container-type: inline-size; flex: none; min-inline-size: 0; background: var(--panel); }
+.shelf .panel-head { align-items: center; }
+.shelf .ghost { color: #f4f1ea; background: var(--field); }
+.shelf summary { color: #f4f1ea; cursor: pointer; }
+.shelf-empty,
+.shelf-rows,
+.shelf-form { margin-left: 18px; margin-right: 18px; }
+.shelf-empty:not(.err) { color: #c8c6d0; }
+.shelf .err { color: #f4f1ea; }
+.shelf-rows { list-style: none; margin-top: 0; margin-bottom: 8px; padding: 0; }
+.shelf-rows[data-collapsed] {
+  display: flex;
+  gap: 8px;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding-block: 2px 5px;
+}
+.shelf-rows[data-collapsed]:focus-visible { outline: 2px solid #f4f1ea; }
+.shelf-rows[data-collapsed] .shelf-row {
+  display: block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  padding: 4px 10px;
+}
+.shelf-rows[data-collapsed] .shelf-row > :not(strong) { display: none; }
+.shelf-rows:empty { display: none; }
+.shelf-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.shelf-row strong { grid-column: 1; grid-row: 1; color: #f4f1ea; overflow-wrap: anywhere; }
+.shelf-row p { grid-column: 1 / -1; grid-row: 2; margin: 0; color: #c8c6d0; overflow-wrap: anywhere; }
+.shelf-row .shelf-steer { grid-row: 3; }
+.shelf-row .shelf-folder { grid-row: 4; }
+.shelf-mark {
+  display: inline-block;
+  width: .55em;
+  height: .55em;
+  margin-inline-end: .45em;
+  border-radius: 50%;
+}
+.shelf-actions { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: end; }
+.shelf-row a { color: #f4f1ea; text-decoration: underline; }
+.shelf-row.is-parked strong,
+.shelf-row.is-parked a,
+.shelf-row.is-parked button { color: #c8c6d0; }
+.shelf-row.is-parked .shelf-mark { opacity: .6; }
+.shelf-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+  padding-bottom: 14px;
+}
+.shelf-form .field,
+.shelf-form input { min-inline-size: 0; color: #f4f1ea; }
+.shelf-form input::placeholder { color: #c8c6d0; opacity: 1; }
+.shelf-parked { display: flex; align-items: center; gap: 6px; color: #f4f1ea; }
+.shelf-parked input { margin: 0; }
+.shelf-form .go { grid-column: 1 / -1; }
+.shelf .go { width: auto; justify-self: start; background: #8f2131; }
+#shelf-archive, #shelf-add > summary { margin: 0 18px 8px; }
+
+/* Quiet states (shelf.js paintQuiet), shared with the chat archive and the artifact room.
+   Text is #c8c6d0 or #f4f1ea on the dark panels: at least 4.5:1 at every house hour. */
+.quiet-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-inline-size: 0;
+  color: #c8c6d0;
+  overflow-wrap: anywhere;
+}
+.quiet-state[hidden] { display: none; }
+.quiet-state:focus { outline: none; }
+.quiet-state[data-quiet="failed"] { color: #f4f1ea; }
+.quiet-bone {
+  display: inline-block;
+  inline-size: 5.5rem;
+  max-inline-size: 30%;
+  block-size: 1lh;
+  border-radius: 999px;
+  background: var(--line, #2c2c33);
+}
+.quiet-retry,
+.quiet-more {
+  min-block-size: 28px;
+  min-inline-size: 44px;
+  padding: 2px 12px;
+  border: 1px solid #888795;
+  border-radius: 6px;
+  background: #30303a;
+  color: #f4f1ea;
+  font: inherit;
+  cursor: pointer;
+}
+.quiet-retry:hover, .quiet-more:hover { background: #40404b; }
+.quiet-retry:focus-visible, .quiet-more:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .quiet-state[data-quiet="loading"] .quiet-bone { animation: quiet-breathe 1.8s ease-in-out infinite alternate; }
+}
+@keyframes quiet-breathe { from { opacity: .55; } to { opacity: 1; } }
+
+/* The Shelf's line sits where its row of pages lands, at the same height, so nothing below moves.
+   The Expand button keeps its place in the header while it has nothing to expand: !important only
+   to outrank app.css's global [hidden] rule; visibility still takes it out of reach and out of the tree. */
+.shelf #shelf-toggle[hidden] { display: inline-flex !important; visibility: hidden; }
+/* The wave layout drops the padding of a panel head whose only controls are [hidden]; the reserved
+   Expand button still takes its place, so the head keeps app.css's block padding (14px top, 8px
+   bottom) while it waits, and loading to loaded does not move the page. */
+.shelf .panel-head:has(> #shelf-toggle[hidden]) { padding-block: 14px 8px; }
+#shelf-state { margin: 0 18px 8px; padding-block: 2px 5px; min-block-size: calc(1lh + 10px); }
+#shelf-state .quiet-bone { block-size: calc(1lh + 10px); }
+#shelf-archive .shelf-rows { margin-inline: 0; }
+
+@container (max-width: 240px) {
+  .shelf-rows,
+  .shelf-form,
+  .shelf-empty,
+  #shelf-state { margin-inline: 8px; }
+  .shelf .panel-head { padding-inline: 8px; gap: 6px; }
+  .shelf-form { gap: 5px; }
+  .shelf-form .field { gap: 2px; }
+  .shelf-form .field input { padding: 4px 6px; }
+  .shelf .go { max-inline-size: 100%; }
+  #shelf-archive, #shelf-add > summary { margin-inline: 8px; }
+  .shelf-row { grid-template-columns: minmax(0, 1fr); }
+  .shelf-row strong,
+  .shelf-row p,
+  .shelf-row .shelf-steer,
+  .shelf-row .shelf-folder,
+  .shelf-actions { grid-area: auto; }
+  .shelf-actions { justify-content: start; }
+}
+
+@container (min-width: 290px) {
+  .shelf-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 520px) {
+  .shelf-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 720px) {
+  .shelf-row { grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr) auto; }
+  .shelf-row p { grid-column: 2; grid-row: 1; }
+  .shelf-row .shelf-steer { grid-column: 2; grid-row: 2; }
+  .shelf-row .shelf-folder { grid-column: 2; grid-row: 3; }
+  .shelf-actions { grid-column: 3; }
+}
+
+/* "Show more" sits after the last row it painted; in the one-line row it is one more pill. */
+.shelf-rows .quiet-more-row { list-style: none; padding: 8px 0; border-top: 1px solid var(--line); }
+.shelf-rows[data-collapsed] .quiet-more-row { flex: 0 0 auto; padding: 0; border: 0; }
+
+/* One slot height for every Shelf state (loading, failed, empty, the row of pages), so moving between
+   them does not move the page. Narrow shelves wrap the failed line, so they hold more. */
+.shelf { --shelf-slot: 92px; }
+@container (min-width: 520px) { #shelf-state, #shelf-empty, .shelf-rows#shelf-rows { --shelf-slot: calc(1lh + 17px); } }
+#shelf-state,
+#shelf-empty:not([hidden]),
+.shelf-rows#shelf-rows[data-collapsed]:not(:empty) { min-block-size: var(--shelf-slot); }
+#shelf-state { align-content: flex-start; }
+#shelf-empty { margin-block: 0 8px; padding-block: 2px 5px; }
+.shelf-rows#shelf-rows[data-collapsed] { align-items: flex-start; }

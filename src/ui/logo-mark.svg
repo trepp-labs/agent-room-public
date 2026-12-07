@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Agent Room</title>
+  <path d="M116 432 V214 A140 140 0 0 1 396 214 V432 Z" fill="#e4364a"/>
+  <path d="M156 432 V220 A100 100 0 0 1 356 220 V432 Z" fill="#3c1820"/>
+  <circle cx="206" cy="372" r="24" fill="#e2b34d"/>
+  <circle cx="256" cy="356" r="21" fill="#3dbe86"/>
+  <circle cx="306" cy="372" r="24" fill="#f4f1ea"/>
+  <rect x="92" y="432" width="328" height="26" rx="13" fill="#e4364a"/>
+</svg>

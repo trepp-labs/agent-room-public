@@ -1,0 +1,79 @@
+/* The Room control: the one way home. Pill sized like the header's other pills; no idle motion. */
+#wave-home {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--control-border, #747f92);
+  border-radius: 999px;
+  background: var(--field);
+  color: #f4f1ea;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* The thread-head copy keeps the app's .ghost button shape so it matches Previous / Next / Call. */
+#thread-head .voice-actions > a.wave-home-local {
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  border-color: var(--control-border, #747f92);
+}
+/* Work mode shows the shortcut on the control; place mode keeps the pill short. */
+:root[data-room-mode="work"] #wave-home::after,
+:root[data-room-mode="work"] #thread-head .voice-actions > a.wave-home-local::after {
+  content: attr(data-shortcut);
+  padding: 2px 5px;
+  border: 1px solid var(--control-border, #747f92);
+  border-radius: 5px;
+  color: #c8c6d0;
+  font: 600 11px/1 ui-monospace, monospace;
+}
+#wave-home svg,
+#thread-head a.wave-home-local svg { flex: none; }
+#wave-home:hover,
+#thread-head .voice-actions > a.wave-home-local:hover { border-color: #c8c6d0; }
+#wave-home:focus-visible,
+#thread-head .voice-actions > a.wave-home-local:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 2px;
+}
+
+/* A modal opened over the entrance (the palette) paints in the top layer above it; tableau.css hides every other
+   body child while the entrance is open, so keep open modals visible. :not(#tableau) outranks that rule. */
+html.tableau-open dialog:modal:not(#tableau) { visibility: visible; }
+
+/* The thread head keeps its own way out (app.js's link, dressed as Room) in the tab order at every width, beside
+   Previous / Next / Call, as before the wave: hiding it at desktop left a thread with no local way home for the
+   keyboard (keyboard-walk at 1280, F-R). It asks the same owner as the header's Room. */
+#thread-head .voice-actions > a.wave-home-local { display: inline-flex; }
+
+@media (max-width: 720px), (pointer: coarse) {
+  #wave-home,
+  #thread-head .voice-actions > a.wave-home-local { min-height: 44px; padding-inline: 12px 14px; }
+}
+
+@media (max-width: 720px) {
+  /* Held thread: the header copy is covered, so it leaves the tab order; the thread head's copy sits top-left. */
+  html.is-held body:has(#view-thread:not([hidden])) #wave-home { visibility: hidden; }
+  html.is-held #thread-head { position: relative; padding-top: 66px; }
+  html.is-held #thread-head .voice-actions > a.wave-home-local {
+    display: inline-flex;
+    position: absolute;
+    top: 12px;
+    left: 18px;
+  }
+  /* Held agent profile: it has no link of its own, so the header control is pinned top-left above it. */
+  html.is-held body:has(#view-agent:not([hidden])) #wave-home {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    z-index: 30;
+  }
+  html.is-held #view-agent:not([hidden]) { padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+}

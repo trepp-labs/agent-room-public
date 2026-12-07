@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Agent Room: the mark</title>
+  <style>
+    @media (max-width: 64px) { .fine { display: none } }
+    @media (max-width: 32px) { .large { display: none } .small { display: inline } }
+  </style>
+  <defs>
+    <path id="sq" d="M381.3 100H642.7C723.7 100 764.2 100 800.7 112.1C855.4 133.3 890.7 168.6 911.9 223.3C924 259.8 924 300.3 924 381.3V642.7C924 723.7 924 764.2 911.9 800.7C890.7 855.4 855.4 890.7 800.7 911.9C764.2 924 723.7 924 642.7 924H381.3C300.3 924 259.8 924 223.3 911.9C168.6 890.7 133.3 855.4 112.1 800.7C100 764.2 100 723.7 100 642.7V381.3C100 300.3 100 259.8 112.1 223.3C133.3 168.6 168.6 133.3 223.3 112.1C259.8 100 300.3 100 381.3 100Z"/>
+    <clipPath id="clip"><use href="#sq"/></clipPath>
+    <filter id="drop" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <linearGradient id="base" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e323a"/>
+      <stop offset=".6" stop-color="#1b1e23"/>
+      <stop offset="1" stop-color="#111317"/>
+    </linearGradient>
+    <radialGradient id="toplight" cx="512" cy="40" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".32"/>
+      <stop offset=".16" stop-color="#ffffff" stop-opacity=".05"/>
+      <stop offset=".84" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="74" x2="0" y2="458" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ec4659"/>
+      <stop offset="1" stop-color="#cf3044"/>
+    </linearGradient>
+    <linearGradient id="inside" x1="0" y1="120" x2="0" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c0d11"/>
+      <stop offset="1" stop-color="#34161d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="256" cy="420" r="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e4364a" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#e4364a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dot" cx=".38" cy=".32" r=".7">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="logo">
+      <path d="M116 432V214A140 140 0 0 1 396 214V432Z" fill="url(#red)"/>
+      <path class="fine" d="M116 214A140 140 0 0 1 396 214" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
+      <path d="M156 432V220A100 100 0 0 1 356 220V432Z" fill="url(#inside)"/>
+      <path class="fine" d="M156 432V220A100 100 0 0 1 356 220V432Z" fill="url(#glow)"/>
+      <circle cx="206" cy="372" r="24" fill="#e8e3d7"/>
+      <circle cx="256" cy="356" r="21" fill="#e8e3d7"/>
+      <circle cx="306" cy="372" r="24" fill="#e8e3d7"/>
+      <g class="fine" fill="url(#dot)">
+        <circle cx="206" cy="372" r="24"/>
+        <circle cx="256" cy="356" r="21"/>
+        <circle cx="306" cy="372" r="24"/>
+      </g>
+      <rect x="92" y="432" width="328" height="26" rx="13" fill="url(#red)"/>
+      <rect class="fine" x="98" y="433" width="316" height="3" rx="1.5" fill="#ffffff" fill-opacity=".2"/>
+    </g>
+  </defs>
+  <use class="shadow fine" href="#sq" transform="translate(0 12)" fill="#000000" fill-opacity=".5" filter="url(#drop)"/>
+  <g clip-path="url(#clip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#base)"/>
+    <g class="large" transform="translate(153.6 147.6) scale(1.4)"><use href="#logo"/></g>
+    <g class="small" display="none" transform="translate(102.4 81.2) scale(1.6)">
+      <path d="M116 432V214A140 140 0 0 1 396 214V432Z" fill="#dd3a4e"/>
+      <path d="M156 432V220A100 100 0 0 1 356 220V432Z" fill="#26111a"/>
+      <circle cx="190" cy="378" r="22" fill="#e8e3d7"/>
+      <circle cx="256" cy="350" r="22" fill="#e8e3d7"/>
+      <circle cx="322" cy="378" r="22" fill="#e8e3d7"/>
+      <rect x="92" y="432" width="328" height="26" rx="13" fill="#dd3a4e"/>
+    </g>
+    <rect x="100" y="100" width="824" height="824" fill="url(#toplight)"/>
+  </g>
+  <use class="edge fine" href="#sq" fill="none" stroke="url(#rim)" stroke-width="3"/>
+</svg>

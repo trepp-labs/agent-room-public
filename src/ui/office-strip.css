@@ -1,0 +1,333 @@
+/* Seven tiny offices. Still on purpose: a window, a desk, a word. No motion. */
+
+.office-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.office-strip h2 { margin: 0; }
+
+.offices {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offices > li {
+  display: flex;
+  min-width: 0;
+}
+
+.office {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.office:hover {
+  border-color: color-mix(in srgb, var(--office, var(--line)) 50%, var(--line));
+}
+
+.office-room {
+  position: relative;
+  height: 28px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 3px 3px 2px 2px;
+  background: color-mix(in srgb, var(--office, var(--line)) 10%, var(--panel));
+}
+
+.office-window {
+  display: block;
+  width: 18px;
+  height: 11px;
+  margin: 4px auto 0;
+  border-radius: 1px;
+  background:
+    linear-gradient(var(--bg), var(--bg)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--bg), var(--bg)) 0 50% / 100% 1px no-repeat,
+    color-mix(in srgb, var(--office, var(--faint)) 58%, #2a2a30);
+}
+
+.office-desk {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 7px;
+  background: color-mix(in srgb, var(--office, var(--line)) 26%, var(--bg));
+}
+
+.office-desk::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--office, var(--faint));
+}
+
+.office-name {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.office-word {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+@container (max-width: 560px) {
+  .offices {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .offices > li { flex: 0 0 6.2rem; }
+}
+
+/* Seat identity and Flow summaries. Keep the offices still. */
+#office-strip {
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--field);
+}
+
+#office-strip .offices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75rem), 1fr));
+  overflow: visible;
+}
+
+#office-strip .office {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 22px 28px auto 63px;
+  column-gap: 5px;
+  align-items: center;
+  min-height: 24px;
+  border-top-color: var(--office, var(--line));
+}
+
+#office-strip .office-room {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  height: auto;
+  margin: 0 0 1px;
+}
+
+#office-strip .office-name {
+  grid-row: 2;
+  grid-column: 2;
+  color: #f4f1ea;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.office-avatar,
+.flow-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--office, var(--line));
+  border-radius: 50%;
+  background: var(--field);
+  color: #f4f1ea;
+  font-size: 10px;
+  line-height: 1;
+}
+
+#office-strip .office-avatar { grid-row: 2; grid-column: 1; }
+#office-strip .office-word { grid-row: 3; grid-column: 1 / -1; }
+
+#office-strip h2,
+#office-strip .office-word,
+#mcp-flow h2 {
+  color: #f4f1ea;
+}
+
+.office-flow {
+  grid-row: 4;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 28px 14px 14px;
+  align-self: start;
+  padding-top: 3px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 14px;
+  color: #c8c6d0;
+}
+
+.office-flow-item {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.office-flow-meta {
+  align-self: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #f4f1ea;
+}
+
+.office-flow-bar {
+  order: -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  height: 33px;
+  font-size: 11px;
+  color: #c8c6d0;
+}
+
+#office-strip h2 { order: -2; }
+#office-strip:not([data-state])::before { content: ""; order: -1; height: 33px; }
+
+.office-flow-status {
+  margin: 0;
+  max-height: 100%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+#office-strip[data-state="loading"] .office-flow-item,
+#office-strip[data-state="loading"] .office-flow-meta {
+  height: 8px;
+  width: 74%;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+#office-strip[data-state="loading"] .office-flow-item { align-self: center; width: 91%; }
+
+/* The capped preview keeps the rail below it in place across all states. */
+#mcp-flow {
+  display: grid;
+  grid-template-rows: 28px 25rem 32px;
+  min-width: 0;
+}
+#mcp-flow .flow-body {
+  min-height: 0;
+  overflow: auto;
+  min-width: 0;
+}
+#mcp-flow .flow-footer { height: 32px; padding-top: 4px; }
+#mcp-flow .flow-content { padding: 0 3px 3px; }
+#mcp-flow .flow-totals {
+  margin: 2px 0 6px;
+  font-size: 11px;
+  color: #c8c6d0;
+}
+
+#mcp-flow .flow-seats { list-style: none; padding: 0; margin: 0; }
+#mcp-flow .flow-seat { min-width: 0; margin-bottom: 5px; }
+#mcp-flow .flow-seat-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+  color: #f4f1ea;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+#mcp-flow .flow-avatar { width: 18px; height: 18px; font-size: 9px; }
+#mcp-flow .flow-entries { gap: 3px; }
+#mcp-flow .mcp-flow-row {
+  padding: 3px 6px;
+  background: var(--field);
+  color: #f4f1ea;
+}
+#mcp-flow .mcp-flow-row.waiting { background: #241216; }
+#mcp-flow .flow-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font-size: 11px;
+  color: #c8c6d0;
+  overflow-wrap: anywhere;
+}
+#mcp-flow .mcp-state { margin: 0; color: #f4f1ea; }
+#mcp-flow .flow-age { white-space: nowrap; }
+#mcp-flow .flow-copy {
+  display: block;
+  color: #f4f1ea;
+  overflow-wrap: anywhere;
+}
+#mcp-flow a.mcp-state {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 24px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#mcp-flow .mcp-banner { color: #f4f1ea; }
+#mcp-flow .flow-status { padding: 3px; }
+#mcp-flow .flow-status .hint { color: #c8c6d0; margin: 0 0 6px; overflow-wrap: anywhere; }
+#mcp-flow .flow-skeleton { display: grid; gap: 8px; }
+#mcp-flow .flow-skeleton span { height: 44px; border-radius: 8px; background: var(--field); }
+#mcp-flow .flow-skeleton span::before {
+  content: "";
+  display: block;
+  height: 8px;
+  margin: 12px 10px;
+  border-radius: 4px;
+  background: var(--line);
+  width: 55%;
+}
+
+#mcp-flow .flow-control,
+#office-strip .flow-control {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: #f4f1ea;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#mcp-flow :focus-visible,
+#office-strip :focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 1px;
+}

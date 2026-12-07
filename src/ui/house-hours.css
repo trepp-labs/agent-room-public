@@ -1,0 +1,343 @@
+/* House Hours shell. The clock, the four rooms, and the paper already on a surface. */
+
+#view-home { overflow: auto; }
+#view-home > .panel { flex: none; }
+
+.house {
+  --house-sun-cycle: 9s;
+  --house-cloud-pass: 14s;
+  --house-fog-cycle: 18s;
+  --house-flood-cycle: 2.8s;
+  --house-sway: ease-in-out;
+  --house-drift: linear;
+
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 8px;
+}
+.house::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.house > * { position: relative; z-index: 1; }
+.house[data-sky="sun"]::before {
+  opacity: .55;
+  background: radial-gradient(140px 90px at 12% 0, color-mix(in srgb, var(--gold) 42%, transparent), transparent 72%);
+  animation: sky-sun var(--house-sun-cycle) var(--house-sway);
+}
+.house[data-sky="cloud"]::before {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #a7b1bf 32%, transparent) 40%, transparent 70%);
+  background-size: 55% 100%;
+  animation: sky-cloud var(--house-cloud-pass) var(--house-drift);
+}
+.house[data-sky="fog"]::before {
+  opacity: .28;
+  background: linear-gradient(180deg, color-mix(in srgb, #8aa0b8 28%, transparent), transparent 68%);
+  animation: sky-fog var(--house-fog-cycle) var(--house-sway);
+}
+@keyframes sky-sun {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: .55; }
+  50% { transform: translate3d(18%, 6%, 0); opacity: 1; }
+}
+@keyframes sky-cloud {
+  from { background-position: -30% 0; }
+  to { background-position: 160% 0; }
+}
+@keyframes sky-fog {
+  0%, 100% { opacity: .28; transform: translate3d(0, 0, 0); }
+  50% { opacity: .7; transform: translate3d(0, 3%, 0); }
+}
+
+.house-clock {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: color-mix(in srgb, var(--bg) 74%, #0c0c0e);
+  border-radius: 6px;
+}
+
+#house-clock {
+  min-width: 7.5ch;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+#house-phase {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.house-weather,
+.house-flood,
+.house-watcher {
+  margin: 0;
+  font-size: 13px;
+}
+.house-weather,
+.house-flood { font-weight: 650; }
+.house-flood {
+  flex-basis: 100%;
+  color: var(--sev-stuck, var(--red-2));
+  animation: flood-line var(--house-flood-cycle) var(--house-sway);
+}
+@keyframes flood-line {
+  0%, 100% { transform: translateY(0); letter-spacing: 0; }
+  50% { transform: translateY(2px); letter-spacing: .03em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house:is([data-sky="sun"], [data-sky="cloud"], [data-sky="fog"])::before,
+  .house-flood {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.house-weather[data-sky="cloud"] { color: #a7b1bf; }
+.house-weather[data-sky="sun"] { color: var(--gold); }
+.house-weather[data-sky="fog"] { color: #8aa0b8; }
+.house-watcher {
+  color: var(--dim);
+  line-height: 1.45;
+}
+
+.house[data-phase="night"] #house-phase { color: #a7b1bf; }
+.house[data-phase="morning"] #house-phase,
+.house[data-phase="last-light"] #house-phase { color: var(--gold); }
+.house[data-phase="afternoon"] #house-phase { color: var(--text); }
+
+.house-rooms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@container (max-width: 360px) {
+  .house-rooms { grid-template-columns: 1fr; }
+}
+
+.house-room {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 132px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.house-room[data-dim="true"] {
+  background: var(--bg);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* Slightly warmer than a dim room. Not the lit rail, and not the phase's room. */
+.house-hearth {
+  background: color-mix(in srgb, var(--gold) 4%, var(--panel));
+}
+
+/* One lit treatment. The phase room gets the gold rail and the wash. Night is the same rail, softer. */
+.house-room[data-lit="true"] {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent 46%),
+    var(--panel);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.house[data-phase="night"] .house-room[data-lit="true"],
+.house[data-phase="last-light"] .house-room[data-lit="true"] {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 54%),
+    var(--panel);
+}
+
+/* The porch stays dim at every hour, including when the desk is the lit room. */
+.house-room[data-room="porch"] {
+  background: var(--bg);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.house[data-phase] .house-room[data-room="porch"][data-lit="true"] {
+  background: var(--bg);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+[data-room="porch"] .house-lit { display: none; }
+
+.house-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--dim);
+}
+
+.house-lamp::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.house-night-desk[data-lit="true"] .house-lamp { color: var(--gold); }
+.house-night-desk[data-lit="true"] .house-lamp::before {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.house-papers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.house-papers:empty { display: none; }
+
+.house-tell {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.house-tell b { font-weight: 650; color: var(--gold); }
+
+morning-brief { display: block; min-width: 0; }
+morning-brief:not(:defined) {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 10px;
+  background: var(--card, #1b1b20);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+morning-brief:not(:defined)::before { content: "Morning brief"; }
+.house-seats { list-style: none; margin: 0; padding: 0; }
+.house-seats > li { display: contents; }
+a.chip { color: inherit; text-decoration: none; }
+
+.house-room header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.house-room header .kicker { flex: 1 0 100%; }
+
+.house-room h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 680;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.house-lit {
+  margin: 0 0 0 auto;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.house-room-body { min-height: 28px; flex: 1; }
+
+.house-note { margin: 0; }
+
+.hearth-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 0 8px;
+}
+
+.hearth-paper h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.hearth-line { margin: 0; min-height: 1.2em; }
+
+.hearth-line .kicker { margin-right: 6px; }
+
+#hearth-stopped-line[data-stopped="false"] { color: var(--dim); }
+
+.hearth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.house-rituals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.house-rituals .hint { margin: 0; }
+
+.house-circle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.house-circle .ghost { width: auto; white-space: nowrap; }
+
+.house-circle .hint { margin: 0; }
+
+.house-circle[data-joined="true"] #circle-status { color: var(--gold); }
+
+.house-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.house-transcript:empty { display: none; }
+
+.house-transcript .house-voice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}

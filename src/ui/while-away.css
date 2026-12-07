@@ -1,0 +1,66 @@
+.away-paper {
+  flex: none;
+  max-block-size: 48vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 12px 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #72717e;
+  border-radius: 10px;
+  background: #1e1e25;
+  color: #f4f1ea;
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+.away-paper header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.away-paper h2 { color: inherit; font-size: 1rem; letter-spacing: normal; margin: 0; text-transform: none; }
+.away-paper h3 { font-size: .84rem; margin: 0 0 3px; }
+.away-paper-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.away-paper button {
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid #888795;
+  border-radius: 6px;
+  background: #30303a;
+  color: #f4f1ea;
+}
+.away-paper button:hover { background: #40404b; }
+.away-paper button:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 2px; }
+.away-paper-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 10px 18px;
+  margin-top: 10px;
+}
+.away-paper ul {
+  margin: 0;
+  padding-inline-start: 1.15em;
+  font-size: .875rem;
+  line-height: 1.45;
+  color: #c8c6d0;
+}
+.away-paper-status { margin: 8px 0 0; }
+.away-paper-status:empty { margin: 0; }
+
+@media (max-width: 700px) {
+  .stage > .away-paper {
+    position: fixed;
+    inset-inline: 12px;
+    inset-block-end: 12px;
+    z-index: 10;
+    max-block-size: 50dvh;
+    margin: 0;
+  }
+}
+
+/* Lane C3-E1: a long paper is cut, and Show more paints the next batch; the heading takes focus
+   once everything is shown. */
+.away-paper h2:focus { outline: none; }
+.away-paper h2:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 2px; }
+.away-paper-more { margin-top: 8px; }
+.away-paper-more[hidden] { display: none; }

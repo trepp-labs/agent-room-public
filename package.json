@@ -1,0 +1,16 @@
+{
+  "name": "agent-room",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "smoke:ui": "node scripts/ui-smoke.mjs",
+    "bench": "node scripts/bench-instant.mjs",
+    "lint": "git ls-files -z -- '*.js' '*.mjs' '*.cjs' | xargs -0 -r -n 1 node --check",
+    "test": "node --test test/*.test.js",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' test/*.test.js",
+    "test:changed": "node scripts/test-changed.mjs",
+    "check": "npm run lint && npm test"
+  }
+}

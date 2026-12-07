@@ -1,0 +1,62 @@
+/* Cockpit color tokens. Semantic names over app.css's palette, so the lane widgets share one
+   vocabulary without touching the entrance styles. The room is dark-only (color-scheme: dark).
+   Contrast on --surface (#141418): text 16.3, muted 6.5, stuck/down 6.5, needs-you 9.4, stale 8.5, ok 7.8. */
+:root {
+  --surface: var(--panel);
+  --surface-raised: var(--card);
+  --surface-sunken: var(--bg);
+  --text-muted: var(--dim);
+  --border: var(--line);
+  --border-strong: var(--line-2);
+  --accent: var(--red);
+  --focus: var(--red-2);
+  --link: var(--red-2);
+  --selection-bg: var(--red-deep);
+  --scrim: rgb(0 0 0 / .55);
+
+  /* Severity: red = something is stuck or down, amber = Warren is needed, steel = old data, green = fine (quiet use only). */
+  --sev-stuck: var(--red-2);
+  --sev-down: var(--red-2);
+  --sev-down-bg: var(--red-deep);
+  --sev-needs-you: var(--gold);
+  --sev-stale: #a7b1bf;
+  --sev-ok: var(--green);
+}
+
+/* ===== Type scale and motion vocabulary (lane C3-D13, 2026-12-05). See docs/design-tokens.md. =====
+   Sizes are rem: app.css pins the room root at 13.5px, so each step is written as calc(<px>rem / 13.5), which is
+   exactly <px> today and scales with the root if it ever follows the browser text size.
+   Text Warren reads is never below --fs-xs (12px); --fs-deco (11px) is for glyphs and ornaments only.
+   Adopt as var(--token, <old literal>) so a page without this file still renders the same. */
+:root {
+  --fs-deco: calc(11rem / 13.5); /* 11px, decoration only (arrows, ornaments), never words */
+  --fs-xs: calc(12rem / 13.5);   /* 12px, labels, meta, chips, monospace logs */
+  --fs-sm: calc(13rem / 13.5);   /* 13px, secondary text, names, buttons */
+  --fs-md: calc(15rem / 13.5);   /* 15px, reading text: messages, bodies */
+  --fs-lg: calc(17rem / 13.5);   /* 17px, view headings */
+  --fs-xl: calc(18rem / 13.5);   /* 18px, page and panel titles */
+
+  --lh-xs: 1.45;
+  --lh-sm: 1.5;
+  --lh-md: 1.65;
+  --lh-lg: 1.3;
+  --lh-xl: 1.3;
+
+  --dur-fast: 180ms;    /* hover, press, small state flips */
+  --dur-base: 480ms;    /* a seat settling, a panel easing in */
+  --dur-slow: 780ms;    /* doors, room-to-room moves */
+  --ease-out: ease-out;
+  --ease-in-out: ease-in-out;
+  --motion-play: running; /* helper for loops: animation-play-state: var(--motion-play, running) */
+}
+
+/* The one reduced-motion rule: every --dur-* collapses to near zero and loops that use --motion-play stop.
+   Loops must not take a --dur-* token (a 0.01ms infinite loop would strobe); they use --motion-play. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+    --motion-play: paused;
+  }
+}

@@ -1,0 +1,14 @@
+# Architect, Scout, Floor Steward, and dr eggbot speak the names below.
+# Dot stays Samantha. Every other spoken line uses ~/.local/bin/read-aloud
+# with Kokoro af_heart when that reader exists, and stays silent when it does not.
+# New agents use default unless listed here.
+# Architect Rishi is steel blue. Scout Moira is rose. Floor Steward Karen is violet.
+# dr eggbot Tessa is cyan. Dot stays Samantha and green.
+default: Samantha
+claude: Alex
+gpt: Samantha
+grok: Daniel
+architect: Rishi
+scout: Moira
+steward: Karen
+eggbot: Tessa

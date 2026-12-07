@@ -1,0 +1,17 @@
+# Grade bindings. Warren picks these. Agents cannot change this file.
+# `model` is server-only. The UI, the CLI, prompts, and the HTTP API never receive it.
+# Rebinding a grade swaps the model for the coordinator without editing prompts (SPEC §7).
+effort: [off, low, medium, high, max]
+grades:
+  S+:
+    model: grade-s-plus
+  S:
+    model: grade-s
+  A:
+    model: grade-a
+  B:
+    model: grade-b
+  C:
+    model: grade-c
+  D:
+    model: grade-d

@@ -1,0 +1,24 @@
+/* The bodies in the chairs take one slow breath. The chairs, the WT mark, and the red trim stay still. */
+
+.tableau-chair .torso {
+  transform-origin: 50% 100%;
+  animation: seat-body-breath 6s ease-in-out infinite;
+}
+
+.tableau-seat:nth-child(2) .tableau-chair .torso { animation-delay: -1.4s; }
+.tableau-seat:nth-child(3) .tableau-chair .torso { animation-delay: -3.2s; }
+.tableau-seat:nth-child(4) .tableau-chair .torso { animation-delay: -0.6s; }
+.tableau-seat:nth-child(5) .tableau-chair .torso { animation-delay: -4.7s; }
+.tableau-seat:nth-child(6) .tableau-chair .torso { animation-delay: -2.3s; }
+.tableau-seat:nth-child(7) .tableau-chair .torso { animation-delay: -5.4s; }
+
+@keyframes seat-body-breath {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tableau-chair .torso {
+    animation: none;
+  }
+}

@@ -1,0 +1,50 @@
+/* One slip on the table. The stop is a line on the slip. */
+
+.toy-slip {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.toy-slip .kicker { margin: 0 0 6px; }
+
+.toy-slip ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toy-slip li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toy-slip p { margin: 0; }
+
+.toy-slip [data-slip="receipt"],
+.toy-slip [data-slip="stop"] { color: var(--dim); }
+
+.toy-slip [data-move="sent"] { margin-top: 6px; }
+
+.toy-slip-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.toy-slip-form .field {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.toy-slip-form select {
+  width: 100%;
+  margin-top: 4px;
+}

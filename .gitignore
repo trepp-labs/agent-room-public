@@ -1,0 +1,6 @@
+data/
+/models/
+node_modules/
+*.pem
+*.seq
+/.test-cache/

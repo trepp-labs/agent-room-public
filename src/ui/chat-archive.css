@@ -1,0 +1,40 @@
+/* Lane F3: archive and delete chats. */
+.f3-row { position: relative; }
+.f3-row .row { padding-right: 70px; }
+.f3-archive {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  opacity: 0;
+}
+.f3-row:hover .f3-archive, .f3-row:focus-within .f3-archive { opacity: 1; }
+.f3-btn {
+  border: 1px solid var(--line); background: var(--card); color: var(--dim);
+  border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; min-height: 24px;
+}
+.f3-btn:hover, .f3-btn:focus-visible { color: var(--text); border-color: var(--faint); }
+.f3-danger { color: var(--text); background: var(--red-deep); border-color: var(--red); }
+.f3-toggle {
+  width: 100%; text-align: left; border: 0; background: transparent; cursor: pointer;
+  color: #c8c6d0; font-size: 11px; padding: 10px 8px 2px; min-height: 24px;
+}
+.f3-toggle::before { content: '▸ '; }
+.f3-toggle[aria-expanded="true"]::before { content: '▾ '; }
+.f3-archived { padding: 6px 8px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
+.f3-archived a { color: var(--dim); text-decoration: none; display: flex; flex-direction: column; }
+.f3-archived small { color: #c8c6d0; }
+.f3-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text); }
+.f3-archived .err:empty { display: none; }
+
+/* Quiet states (lane C3-E1). Muted text is #c8c6d0, which clears 4.5:1 on the sidebar at every
+   house hour (--faint did not at night). Buttons are at least 24px tall. */
+#archived-state { padding: 6px 8px; font-size: 12px; min-block-size: 28px; }
+#archived-list > .hint { margin: 0; padding: 6px 8px; color: #c8c6d0; font-size: 12px; }
+#archived-list > .hint:focus { outline: none; }
+/* Loading, failed and empty each hold one archived row's height, so the open list keeps its size between them. */
+#archived-state[data-quiet="loading"],
+#archived-state[data-quiet="failed"],
+#archived-list > .hint { min-block-size: 76px; align-content: flex-start; }
+.f3-archived-rows .quiet-more-row { padding: 6px 8px; }
+.f3-archived-rows .quiet-more { font-size: 12px; min-block-size: 24px; }
+.f3-archived:focus { outline: none; }
+.f3-archived:focus-visible { outline: 2px solid #f4f1ea; outline-offset: -2px; }
+#archived-state .quiet-retry { min-block-size: 24px; font-size: 12px; padding-block: 0; }

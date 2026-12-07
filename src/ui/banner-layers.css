@@ -1,0 +1,209 @@
+/* First paint in gunmetal (Warren, Dec 5: a gray then brown screen before the theme loaded). This sheet is
+   linked render-blocking in index.html's <head>; the wave loader links the theme again, last, once its modules
+   run, so the final cascade order is unchanged. shortcut: drop this once index.html links the theme in <head>
+   itself (PR #252, Integration asks). */
+@import url("/ui/wave/theme/index.css");
+
+/* Four layers, four motions. Flash fades in place. The pop scales and stays until a click.
+   The scene travels for a minute. The mark grows a tick and stays on the day. */
+
+:root {
+  --banner-fade-time: 900ms;
+  --banner-pop-time: 420ms;
+  --banner-mark-time: 500ms;
+  --banner-fade-ease: linear;
+  --banner-pop-ease: cubic-bezier(.2, 1.4, .3, 1);
+  --banner-mark-ease: ease;
+}
+
+.house-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house-timeline:empty { display: none; }
+
+.banner-flash {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  margin: 0;
+  padding: 0 16px 3px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: .16em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+  background: linear-gradient(currentColor, currentColor) center bottom / 72px 1px no-repeat;
+  animation: banner-flash var(--banner-fade-time) var(--banner-fade-ease) forwards;
+}
+
+@keyframes banner-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.banner-pop {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 46;
+  width: 112px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0c0c0e;
+  animation: banner-pop var(--banner-pop-time) var(--banner-pop-ease) both;
+}
+
+/* In a thread the bottom-right corner is the Awareness rail and the composer, so the pop would cover
+   them. The thread already shows the same line inline (the fade banner), so the pop waits there and
+   lands when you are back home. */
+body:has(#view-thread:not([hidden])) .banner-pop { display: none; }
+/* The agent page holds the stage the same way, with the Awareness rail in that corner (text QA, Dec 5). */
+body:has(#view-agent:not([hidden])) .banner-pop { display: none; }
+
+/* In the header's Honest Now strip (banner-layers.js paintPop): a small thumbnail in flow at the row's end, after
+   the scene's line when that shows. In flow it sits on no control (review v5), so the button keeps its pointer and
+   a click or tap still closes it (review v6); the picture inside is pointer-transparent. Strip-height, so the row
+   does not grow. */
+.now-strip > .banner-pop {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  order: 2;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 6px;
+  pointer-events: auto;
+}
+.now-strip > .banner-pop img { pointer-events: none; }
+.now-strip > .banner-scene-line { order: 1; }
+.now-strip:has(> .banner-scene-line:not([hidden])) > .banner-pop { margin-left: 0; }
+
+.banner-pop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes banner-pop {
+  from { transform: scale(.4) translateY(12px); }
+  to { transform: none; }
+}
+
+.banner-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  align-items: end;
+  justify-items: start;
+  padding: 48px;
+  pointer-events: none;
+  /* Steel, not gold: the scene replays when you come back home (Inbox -> main), and a gold sweep over the
+     whole page read as the room turning brown again (Warren, Dec 5). */
+  background: linear-gradient(100deg, transparent, rgb(200 210 228 / .10), transparent);
+  background-size: 220% 100%;
+}
+/* The light sweeps across the page over its 60 s, in PLACE only: WORK (and reduced motion, below) keeps it still. */
+:root[data-room-mode="place"] .banner-scene { animation: banner-scene 60s linear forwards; }
+
+.banner-scene p {
+  margin: 0;
+  max-width: 100%;
+  color: var(--text);
+  /* Only on a page without the Honest Now strip: a one-line plate for its 6 s (banner-layers.js SCENE_LINE_MS). */
+  padding: 10px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 12px 32px rgb(0 0 0 / .45);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* The scene's line for its 6 s, in flow at the end of the header's Honest Now strip: it takes its own place
+   in the row, so it can never sit on other words. A long line (an artifact title) wraps inside the strip's width
+   instead of stretching the page (review v4 #2: 950 px wide at 390). */
+.now-strip .banner-scene-line {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 650;
+  line-height: 18px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@keyframes banner-scene {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+.banner-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 4.5rem;
+  color: var(--mark, var(--text));
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.banner-mark::before {
+  content: "";
+  width: 2px;
+  height: 14px;
+  background: var(--mark, var(--gold));
+  transform-origin: bottom center;
+  animation: banner-mark var(--banner-mark-time) var(--banner-mark-ease) forwards;
+}
+
+@keyframes banner-mark {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.fade-banner[data-motion="flash"] {
+  font-weight: 450;
+  letter-spacing: .04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-flash,
+  .banner-pop,
+  .banner-scene,
+  .banner-mark::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The pop is decoration (its line is in the flash too). On a phone it would sit on the words, so it stays off. */
+@media (max-width: 720px) {
+  .banner-pop { display: none; }
+}

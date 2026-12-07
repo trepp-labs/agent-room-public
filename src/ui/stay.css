@@ -1,0 +1,64 @@
+/* The house stays in the stage. The opened page sits inside that scene.
+   The stage is a size container only while a page is held, so the panel
+   follows the stage width, not the window width.
+   Wide stage (>= 960px): the panel sits beside the house, 420px at least,
+   and the house gives up that width so the panel never covers it.
+   Narrower desktop stage: the held page covers the whole stage, like a direct
+   load of the same hash. The house stays rendered under it (never hidden;
+   test/stay.test.js). Entrance (#/) still goes back to the house. */
+
+html.is-held .stage {
+  position: relative;
+  container: stage / inline-size;
+  --held-panel: clamp(420px, 46cqi, 600px);
+  --held-gap: 24px;
+}
+
+html.is-held #view-agent:not([hidden]),
+html.is-held #view-thread:not([hidden]) {
+  position: absolute;
+  z-index: 5;
+  top: var(--held-gap);
+  right: var(--held-gap);
+  bottom: var(--held-gap);
+  width: var(--held-panel);
+  overflow: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: var(--shadow);
+}
+
+@container stage (min-width: 960px) {
+  html.is-held #view-home {
+    margin-right: calc(var(--held-panel) + 2 * var(--held-gap));
+  }
+}
+
+/* Phone (720px and below): the held page is full screen, in mobile.css. */
+@media (min-width: 721px) {
+  @container stage (max-width: 959.98px) {
+    html.is-held #view-agent:not([hidden]),
+    html.is-held #view-thread:not([hidden]) {
+      inset: 0;
+      width: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Opaque, so the house under it does not show through. The thread's
+       ground comes from comm-ground.css. */
+    html.is-held #view-agent:not([hidden]) {
+      background: var(--bg);
+    }
+  }
+}
+
+/* A held page keeps the body at the window's height, at every width (the
+   same as app.css today; test/stay.test.js pins it here). */
+html.is-held body:has(#view-agent:not([hidden])),
+html.is-held body:has(#view-thread:not([hidden])) {
+  height: 100%;
+}

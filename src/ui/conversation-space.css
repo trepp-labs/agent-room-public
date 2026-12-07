@@ -1,0 +1,144 @@
+/* Open space and type in the conversation. Room between messages,
+   a readable measure, and a quiet header under a bright name. */
+
+#view-thread #log {
+  row-gap: 28px;
+  padding: 24px 28px 28px;
+}
+
+#view-thread #log .msg {
+  max-width: min(100%, 72ch);
+}
+
+#view-thread #log .msg > div {
+  min-width: 0;
+}
+
+#view-thread #log .msg header {
+  min-height: 28px;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+#view-thread #log .msg header b {
+  color: #f4f1ea;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#view-thread #log .msg header :is(time, .badge.quiet) {
+  color: #c8c6d0;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#view-thread #log .msg header .voice-control {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#view-thread #log .msg p:not(.tell) {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  #view-thread #log {
+    row-gap: 22px;
+    padding: 16px 16px 20px;
+  }
+}
+
+/* Lane C3-D3: the transcript reads like a set page. Rows are plain text (app.js sets
+   textContent), so code, quotes and lists are lines in one pre-wrap paragraph: long lines
+   and URLs wrap at the 72ch measure above and never push the page sideways. Every row keeps
+   its full header (avatar, name, badges, grade): the markup names the speaker, not the seat,
+   so CSS cannot tell two seats apart well enough to fold a header away. */
+
+#view-thread #log .msg > div > p:not(.tell) {
+  /* The mono face draws => and === as arrows; a transcript of code shows the real characters. */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* A reply still streaming, or a send still on its way, reads one step quieter until it lands. */
+#view-thread #log .msg:is(.pending, [data-delivery="pending"]) > div > p:not(.tell) {
+  color: #c8c6d0;
+}
+
+/* A send that failed carries a red rule beside its text, next to "Send failed" and Retry. */
+#view-thread #log .msg[data-delivery="failed"] > div > p:not(.tell) {
+  border-left: 2px solid var(--red-2);
+  padding-left: 10px;
+}
+
+/* Lane C3-D10: blocks in settled transcript messages. */
+#view-thread #log .msg :is(.message-snippet, .message-literal) {
+  color: #f4f1ea;
+  background: #2c333a;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+#view-thread #log .msg .message-snippet {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: var(--lh-sm, 1.5);
+}
+
+#view-thread #log .msg .message-literal {
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+#view-thread #log .msg .snippet-language {
+  display: block;
+  margin-top: 8px;
+  color: #c8c6d0;
+  font-size: var(--fs-xs, 12px);
+  overflow-wrap: anywhere;
+}
+
+#view-thread #log .msg .snippet-language + .message-snippet {
+  margin-top: 2px;
+}
+
+#view-thread #log .msg :is(.message-quotation, .message-enumeration) {
+  margin: 6px 0 0;
+  font-size: var(--fs-md, 15px);
+  line-height: var(--lh-md, 1.65);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#view-thread #log .msg .message-quotation {
+  border-inline-start: 2px solid #c8c6d0;
+  padding-inline-start: 10px;
+  color: #c8c6d0;
+}
+
+#view-thread #log .msg .message-enumeration {
+  padding-inline-start: 2em;
+  color: #f4f1ea;
+}
+
+#view-thread #log .msg.error .message-failure {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #f4f1ea;
+  background: var(--red-deep);
+  font-size: var(--fs-xs, 12px);
+  font-weight: 700;
+}

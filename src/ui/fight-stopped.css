@@ -1,0 +1,21 @@
+/* Above the hearth paper. The line fades on its own and does not take a click.
+   Reduced motion leaves it still. */
+
+.fight-stopped {
+  margin: 0 0 8px;
+  color: var(--gold);
+  pointer-events: none;
+  animation: fight-stopped 4.2s ease forwards;
+}
+
+@keyframes fight-stopped {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fight-stopped {
+    animation: none;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,15 @@
+/* S3: proof chip on Done rows of the sitting handoff list. Text stays #f4f1ea / #c8c6d0 on dark. */
+.proof-chip {
+  border: 1px solid #3f5a4b;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #c8c6d0;
+  background: #17151c;
+  white-space: nowrap;
+}
+.proof-chip[data-proven="false"] {
+  border-color: #8f2a33;
+  color: #f4f1ea;
+  background: #3a1216;
+}

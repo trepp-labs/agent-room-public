@@ -1,0 +1,79 @@
+/* Work themes. Every theme recolors the work views only (html[data-room-mode="work"]); the place
+   keeps the light of the hour. Three attributes on :root (0,3,0) outrank the house-hour blocks (0,2,0),
+   so no theme shows warm browns at work. Gunmetal is the polish lane's steel (#252,
+   src/ui/wave/theme/index.css, WORK block), value for value, so the two agree when both are on main.
+   Text stays --text (#f0f1f4). Contrast on the darkest and lightest grounds, measured from these
+   values (test/wave-settings.test.js recomputes them):
+     Midnight Steel  card #151b26: text 15.5, dim 8.3, faint 6.8, link 8.7, accent 7.2
+     Cool Slate      card #1e242e: text 13.8, dim 8.4, faint 6.4, link 9.6, accent 8.2
+     Gunmetal        card #23262d: text 13.7, dim 9.0, faint 6.8 */
+
+:root[data-room-mode="work"][data-theme="gunmetal"],
+.ws-swatch[data-swatch="gunmetal"] {
+  --bg: #101216;
+  --side: #14161b;
+  --top: #13151a;
+  --field: #0c0d10;
+  --panel: #1c1f25;
+  --card: #23262d;
+  --line: #2f343d;
+  --line-2: #3a404b;
+  --text: #f0f1f4;
+  --dim: #c8c6d0;
+  --faint: #a9adb8;
+  --sev-stale: #a7b1bf;
+  --house-wash: rgb(150 162 184 / .04);
+  --house-lamp: #9aa3b2;
+}
+.ws-swatch[data-swatch="gunmetal"] { --accent: #e4364a; }
+
+:root[data-room-mode="work"][data-theme="midnight-steel"],
+.ws-swatch[data-swatch="midnight-steel"] {
+  --bg: #090c12;
+  --side: #0b0f16;
+  --top: #0a0d14;
+  --panel: #0f141d;
+  --card: #151b26;
+  --field: #0c1119;
+  --line: #222b3a;
+  --line-2: #2f3a4d;
+  --text: #f0f1f4;
+  --dim: #aab4c5;
+  --faint: #98a3b6;
+  --accent: #6ea8fe;
+  --focus: #8cbaff;
+  --link: #8cbaff;
+  --selection-bg: #1d3150;
+  --sev-stale: #b4c0d2;
+}
+
+:root[data-room-mode="work"][data-theme="cool-slate"],
+:root[data-room-mode="work"][data-theme="warm-ink"],
+.ws-swatch[data-swatch="cool-slate"],
+.ws-swatch[data-swatch="warm-ink"] {
+  --bg: #0e1116;
+  --side: #12161c;
+  --top: #10141a;
+  --panel: #171c24;
+  --card: #1e242e;
+  --field: #11151b;
+  --line: #2a3340;
+  --line-2: #374354;
+  --text: #f0f1f4;
+  --dim: #b4becc;
+  --faint: #9aa7ba;
+  --accent: #7ec4cf;
+  --focus: #96d4de;
+  --link: #96d4de;
+  --selection-bg: #233745;
+  --sev-stale: #b2bfd0;
+}
+
+/* The conversation paints its own black ground; under an alternate it takes the theme's. */
+:root[data-room-mode="work"]:is([data-theme="midnight-steel"], [data-theme="cool-slate"], [data-theme="warm-ink"]) #view-thread:not([data-comm-ground="gunmetal"], [data-comm-ground="glass"]) {
+  --field: var(--bg);
+  --line: var(--line-2);
+  --dim: #c8c6d0;
+  --faint: #c8c6d0;
+  background: var(--bg);
+}

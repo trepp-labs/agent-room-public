@@ -1,0 +1,77 @@
+/* Ground behind the conversation. Black, gunmetal, or a stepped glass transfer.
+   Open Mono Kinkie when that face is installed. A clean mono when it is not.
+   A later settings screen calls applyCommGround. Paint stays on this panel. */
+
+#view-thread {
+  --text: #f4f1ea;
+  --dim: #c8c6d0;
+  --faint: #c8c6d0;
+  --field: #0c0c0e;
+  --line: #2c333a;
+  color: #f4f1ea;
+  background: #0c0c0e;
+  font-family: "Open Mono Kinkie", "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+#view-thread :is(#log, #text, .composer-hint) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#view-thread textarea::placeholder {
+  color: #c8c6d0;
+  opacity: 1;
+}
+
+#view-thread .shared-seats {
+  gap: 8px;
+}
+
+#view-thread .shared-seats li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid rgb(200 198 208 / 0.55);
+  border-radius: 999px;
+  background: #0c0c0e;
+  color: #f4f1ea !important;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+#view-thread .shared-seats li[aria-pressed="true"] {
+  background: #2c333a;
+  border-color: #f4f1ea;
+}
+
+#view-thread[data-comm-ground="black"],
+html.is-held #view-thread[data-comm-ground="black"]:not([hidden]),
+html.is-held #view-thread:not([hidden]):not([data-comm-ground]) {
+  color: #f4f1ea;
+  background: #0c0c0e;
+}
+
+#view-thread[data-comm-ground="gunmetal"],
+html.is-held #view-thread[data-comm-ground="gunmetal"]:not([hidden]) {
+  color: #f4f1ea;
+  background: #2c333a;
+}
+
+#view-thread[data-comm-ground="glass"],
+html.is-held #view-thread[data-comm-ground="glass"]:not([hidden]) {
+  color: #f4f1ea;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(12 12 14 / 0.72) 0 28%,
+      rgb(44 51 58 / 0.84) 28% 62%,
+      rgb(12 12 14 / 0.93) 62% 100%
+    );
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgb(244 241 234 / 0.16);
+}

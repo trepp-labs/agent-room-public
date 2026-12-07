@@ -1,0 +1,41 @@
+name: Commit trailers
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+# Same rule as ci.yml: a newer push to a PR cancels the superseded run so it stops
+# holding one of the two self-hosted runners. Main and merge-queue runs are never cancelled.
+concurrency:
+  group: trailers-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  trailers:
+    # CI_FALLBACK is set only by ops/ci-runner/fallback-watch.sh while the chosen runners are offline.
+    # CI_RUNS_ON is the operator's choice (a JSON label list or "ubuntu-latest"). Unset: the hp-spare runners.
+    runs-on: ${{ fromJSON(vars.CI_FALLBACK || vars.CI_RUNS_ON || '["self-hosted","hp-spare"]') }}
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Reject Co-authored-by trailers
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RANGE_BEFORE: ${{ github.event.before }}
+          RANGE_SHA: ${{ github.sha }}
+          BASE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && format('origin/{0}', github.base_ref || 'main') || 'origin/main' }}
+        run: node scripts/check-trailers.mjs

@@ -1,0 +1,82 @@
+#park-dialog {
+  width: min(408px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  color: #f4f1ea;
+  overscroll-behavior: contain;
+}
+#park-dialog::backdrop {
+  background: rgb(0 0 0 / 42%);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.park-options {
+  display: grid;
+  gap: 14px;
+  padding: 14px 18px 18px;
+}
+#park-item, .park-error { margin: 0; overflow-wrap: anywhere; }
+.park-error { color: #f4f1ea; }
+.park-error:empty { display: none; }
+.park-presets, .park-custom {
+  display: grid;
+  gap: 6px;
+}
+.park-presets button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  text-align: start;
+}
+.park-presets span, #parked-strip time { color: #c8c6d0; font-size: .875rem; }
+.park-presets button:disabled { cursor: default; border-style: dashed; opacity: 1; }
+.park-custom { border-top: 1px solid var(--line-2); padding-top: 12px; }
+.park-custom input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  color-scheme: dark;
+}
+#park-dialog button, .park-custom input, #parked-strip button, [data-park-open] {
+  min-inline-size: 24px;
+  min-block-size: 36px;
+  color: #f4f1ea;
+  background: #24242b;
+}
+#park-dialog button:not(:disabled):hover, #parked-strip button:hover, [data-park-open]:hover {
+  background: #383841;
+}
+#parked-strip {
+  background: #1b1b20;
+  color: #f4f1ea;
+  border-top: 1px solid var(--line-2);
+}
+#parked-strip summary {
+  box-sizing: border-box;
+  padding: 8px 18px;
+  min-block-size: 36px;
+  cursor: pointer;
+}
+#parked-strip summary:focus-visible { outline-offset: -3px; }
+#parked-strip ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 18px;
+  max-height: 24dvh;
+  overflow: auto;
+}
+#parked-strip li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-2);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #parked-strip li { grid-template-columns: minmax(0, 1fr) auto; }
+  #parked-strip time { grid-area: 2 / 1; }
+  #parked-strip button { grid-area: 1 / 2 / 3; }
+}

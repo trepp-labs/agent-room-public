@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    # CI_FALLBACK is set only by ops/ci-runner/fallback-watch.sh while the chosen runners are offline.
+    # CI_RUNS_ON is the operator's choice (a JSON label list or "ubuntu-latest"). Unset: the hp-spare runners.
+    runs-on: ${{ fromJSON(vars.CI_FALLBACK || vars.CI_RUNS_ON || '["self-hosted","hp-spare"]') }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Skip app checks on docs-only checkouts
+        if: ${{ hashFiles('package.json') == '' }}
+        run: echo 'No package.json found. Skipping app lint and tests.'
+
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        if: ${{ hashFiles('package.json') != '' }}
+        with:
+          node-version: '24'
+          package-manager-cache: false
+          cache: ${{ hashFiles('package-lock.json', 'npm-shrinkwrap.json') != '' && 'npm' || '' }}
+
+      - name: Install locked dependencies
+        if: ${{ hashFiles('package.json') != '' && hashFiles('package-lock.json', 'npm-shrinkwrap.json') != '' }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        if: ${{ hashFiles('package.json') != '' }}
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts?.lint ? 0 : 1)'; then
+            npm run lint
+          else
+            git ls-files -z -- '*.js' '*.mjs' '*.cjs' | xargs -0 -r -n 1 -P "$(nproc)" node --check
+          fi
+
+      - name: Test
+        if: ${{ hashFiles('package.json') != '' }}
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          # node --test runs availableParallelism()-1 files at once: 1 on a 2-vCPU runner.
+          # The files mostly wait on timers and child processes. Concurrency 8 on 2 CPUs
+          # reproduces the close-race failure, so use 4 when the runner has 4 or fewer CPUs.
+          # NODE_OPTIONS cannot carry --test-concurrency, so call node directly while
+          # the test script is the plain runner; anything else falls back to npm test.
+          cpus="$(nproc)"
+          if [ "$cpus" -gt 4 ]; then conc=8; else conc=4; fi
+          echo "vCPUs: $cpus  test-concurrency: $conc  TMPDIR: $TMPDIR"
+          if [ "$(node -p 'require("./package.json").scripts?.test')" = 'node --test test/*.test.js' ]; then
+            node --test --test-concurrency="$conc" test/*.test.js
+          else
+            npm test -- --test-concurrency="$conc"
+          fi
+
+      # lycheeverse/lychee-action downloaded lychee on every run with one unretried
+      # curl, and a DNS blip (curl exit 6) turned PR #120 red. Fetch one pinned,
+      # checksummed release with retries into the runner's persistent tool cache.
+      # lychee is MIT OR Apache-2.0.
+      - name: Check Markdown links
+        if: ${{ !cancelled() && hashFiles('docs/*.md') != '' }}
+        env:
+          LYCHEE_VERSION: 0.24.2
+          LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+        run: |
+          dir="$RUNNER_TOOL_CACHE/lychee/$LYCHEE_VERSION"
+          if [ ! -x "$dir/lychee" ]; then
+            mkdir -p "$RUNNER_TOOL_CACHE/lychee"
+            # Same filesystem as $dir, so the final mv is an atomic rename.
+            tmp="$(mktemp -d "$RUNNER_TOOL_CACHE/lychee/dl.XXXXXX")"
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 10 -o "$tmp/lychee.tar.gz" \
+              "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/lychee-x86_64-unknown-linux-gnu.tar.gz"
+            echo "$LYCHEE_SHA256  $tmp/lychee.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/lychee.tar.gz" -C "$tmp"
+            mkdir -p "$dir"
+            mv "$(find "$tmp" -type f -name lychee | head -n 1)" "$dir/lychee"
+            rm -rf "$tmp"
+          fi
+          # Keep lychee's request cache next to the binary; checkout cleans the workspace.
+          cp "$dir/.lycheecache" . 2>/dev/null || true
+          "$dir/lychee" --version
+          "$dir/lychee" --no-progress --cache --exclude-all-private --include-fragments=anchor-only \
+            --root-dir "$GITHUB_WORKSPACE" 'docs/*.md'
+          cp .lycheecache "$dir/.lycheecache" 2>/dev/null || true

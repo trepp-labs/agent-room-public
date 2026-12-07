@@ -1,0 +1,15 @@
+[Unit]
+Description=Agent Room orchestra
+
+[Service]
+Type=simple
+WorkingDirectory=%h/agent-room-orchestra
+Environment="DATA_DIR=%h/.local/state/agent-room-orchestra"
+Environment=PORT=4320
+UnsetEnvironment=NODE_OPTIONS NODE_PATH
+ExecStart=/bin/bash ops/orchestra-room/setup.sh --serve
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=default.target

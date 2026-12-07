@@ -1,0 +1,30 @@
+/* The record sits on the hearth. It does not move, and it does not cover the room. */
+
+.hearth-paper {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line));
+  border-radius: 2px 10px 10px 10px;
+  /* A sheet a shade lighter than the hearth it lies on. */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 8%, var(--panel)), color-mix(in srgb, var(--text) 4%, var(--panel)));
+  /* The edge: a lit top lip, then the sheet underneath, then a soft shadow on the hearth. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 16%, transparent),
+    0 2px 0 -1px color-mix(in srgb, var(--gold) 22%, var(--line)),
+    0 8px 12px -9px rgba(0, 0, 0, .6);
+}
+
+.hearth-paper .hearth-line {
+  overflow-wrap: anywhere;
+}
+
+#hearth-stopped-line[data-stopped="true"] {
+  color: var(--text);
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hearth-paper {
+    animation: none;
+    transition: none;
+  }
+}

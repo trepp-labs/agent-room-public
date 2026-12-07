@@ -1,0 +1,222 @@
+/* W1-RETRO: the end-of-day gathering and the room's things. Place mode only; work mode hides all of
+   it. Motion is CSS and one-shot (never an endless loop), off under reduced motion, paused in a hidden tab.
+   Gunmetal charcoal from the app tokens, amber as the one warm accent. Text colours: #f4f1ea and
+   #c8c6d0 on the charcoal panel (both above 4.5:1); control edges and focus rings above 3:1. */
+
+.wave-retro, .wave-props, .wr-receipt {
+  --wr-ink: #f4f1ea;
+  --wr-ink-2: #c8c6d0;
+  --wr-amber: #e8c48a;
+  --wr-panel: #141418; /* the app's charcoal, fixed: the house tints --panel by the hour */
+  --wr-panel-2: #1b1b20;
+  --wr-line: rgba(244, 241, 234, 0.12);
+  --wr-edge: rgba(244, 241, 234, 0.5);
+  --wr-slab-hi: #5c636e;
+  --wr-slab-1: #3a3f48;
+  --wr-slab-2: #22262c;
+  --wr-focus: #f0c987;
+  /* The room's UI face: the shared token, then OpenMono Kinky when installed (never bundled), then system UI. */
+  --wr-font: var(--ar-font-ui, "OpenMono Kinky", "OpenMono Nerd", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+  font-family: var(--wr-font);
+}
+
+:root[data-room-mode="work"] :is(.wave-props, .wave-retro, .wr-receipt) { display: none !important; }
+
+/* ---- The gathering ---------------------------------------------------------------------------- */
+.wave-retro {
+  width: min(980px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--wr-line);
+  border-radius: 18px;
+  color: var(--wr-ink);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(232, 196, 138, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--wr-panel-2), var(--wr-panel));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(244, 241, 234, 0.06);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wave-retro::backdrop { background: rgba(6, 7, 9, 0.66); }
+.wr-frame { padding: 24px 28px 22px; display: grid; gap: 18px; }
+
+.wr-head { display: grid; gap: 2px; }
+.wr-kicker { margin: 0; color: var(--wr-amber); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+.wr-title { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; color: var(--wr-ink); }
+.wave-retro .wr-title, .wr-receipt .wr-receipt-title { text-transform: none; letter-spacing: -0.01em; border: 0; background: none; padding: 0; }
+.wave-retro:focus, .wr-receipt:focus { outline: none; }
+.wave-retro:focus-visible, .wr-receipt:focus-visible { outline: 2px solid var(--wr-focus); outline-offset: 2px; } /* outside: no child covers it */
+.wr-when { margin: 0; color: var(--wr-ink-2); font-size: 14px; }
+
+/* The table: each seat brings its own stretch of it, so a wrapped row on a phone still stands at a table. */
+.wr-scene {
+  position: relative;
+  padding: 18px 12px 0;
+  border-radius: 14px;
+  background: radial-gradient(70% 90% at 50% 100%, rgba(232, 196, 138, 0.1), transparent 70%), rgba(0, 0, 0, 0.22);
+}
+.wr-crew {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0; row-gap: 14px;
+}
+.wr-seat { display: grid; justify-items: center; gap: 6px; min-width: 104px; max-width: min(180px, 100%); padding: 0; }
+.wr-name {
+  position: relative; z-index: 2;
+  color: var(--wr-ink); font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center;
+  max-width: calc(100% - 8px); margin: 0 4px; padding: 3px 8px; border-radius: 10px; overflow-wrap: anywhere; /* a long name wraps, never overflows */
+  background: rgba(12, 13, 16, 0.78);
+  box-shadow: inset 0 -2px 0 var(--wr-seat, #8a8f99);
+}
+.wr-figure { position: relative; display: block; height: 150px; margin-top: -20px; } /* a clear gap under the name: labels never touch a head */
+.wr-figure > svg { display: block; height: 150px; width: auto; }
+.wr-seat { position: relative; }
+.wr-seat::after {
+  content: ""; position: relative; display: block; justify-self: stretch;
+  height: 40px; margin-top: -48px; z-index: 1;
+  background: linear-gradient(180deg, var(--wr-slab-hi) 0, var(--wr-slab-1) 5px, var(--wr-slab-2) 100%);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(244, 241, 234, 0.18);
+}
+.wr-table { height: 12px; }
+.wr-crew:empty + .wr-table {
+  height: 30px; margin: 40px 10% 0; border-radius: 8px;
+  background: linear-gradient(180deg, var(--wr-slab-hi) 0, var(--wr-slab-1) 5px, var(--wr-slab-2) 100%);
+}
+.wr-empty { margin: 10px 0 16px; text-align: center; color: var(--wr-ink-2); font-size: 14px; }
+.wr-token {
+  display: grid; place-items: center; width: 52px; height: 52px; margin-top: 40px; border-radius: 50%;
+  background: var(--wr-seat, #8a8f99); color: #121418; font-weight: 700; font-size: 16px;
+}
+
+/* Arrival: each seat walks in from its side, then the card settles. Transform and opacity only. */
+.wave-retro[data-arrive] .wr-seat { animation: wr-arrive 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+.wave-retro[data-arrive] :is(.wr-body, .wr-foot) { animation: wr-settle 320ms ease-out both; animation-delay: 520ms; }
+@keyframes wr-arrive {
+  from { opacity: 0; transform: translateX(calc(var(--from, 1) * 56px)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wr-settle { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.wr-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px 22px; }
+.wave-retro .wr-section { min-width: 0; text-align: left; margin: 0; padding: 0; }
+.wave-retro .wr-section-title {
+  justify-content: flex-start;
+  display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px;
+  font-size: 13px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--wr-ink-2);
+}
+.wr-count { color: var(--wr-ink); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.wr-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.wr-items li { display: grid; gap: 1px; padding-left: 10px; border-left: 2px solid var(--wr-line); min-width: 0; }
+.wr-sec-finished .wr-items li { border-left-color: rgba(232, 196, 138, 0.55); }
+.wr-sec-waiting .wr-items li { border-left-color: rgba(200, 198, 208, 0.6); }
+.wr-item-title { color: var(--wr-ink); font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
+a.wr-item-title { color: var(--wr-focus); text-decoration: underline; text-underline-offset: 2px; }
+a.wr-item-title:focus-visible { outline: 2px solid var(--wr-focus); outline-offset: 2px; border-radius: 3px; }
+.wr-meta { color: var(--wr-ink-2); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.wr-none, .wr-unknown { margin: 0; color: var(--wr-ink-2); font-size: 14px; }
+.wr-unknown { font-style: italic; }
+
+.wr-foot {
+  position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px;
+  margin: 0 -28px -22px; padding: 14px 28px 16px; border-top: 1px solid var(--wr-line);
+  background: var(--wr-panel);
+  box-shadow: 0 -12px 18px rgba(20, 20, 24, 0.9);
+}
+.wr-sources { margin: 0; color: var(--wr-ink-2); font-size: 13px; }
+.wr-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wr-status { margin: 0; min-height: 1.3em; color: var(--wr-ink-2); font-size: 13px; }
+.wr-btn {
+  min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+  color: #121418; background: linear-gradient(180deg, #f1d39e, #d9ad69); border: 1px solid #f1d39e;
+}
+.wr-btn-quiet { color: var(--wr-ink); background: rgba(244, 241, 234, 0.06); border-color: var(--wr-edge); }
+.wr-btn:focus-visible, .wr-gather:focus-visible, .wr-prop-secret:focus-visible { outline: 2px solid var(--wr-focus); outline-offset: 3px; }
+
+/* ---- The room's things -------------------------------------------------------------------------- */
+.wave-props {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 6px;
+  margin: 0 0 16px; padding: 14px 16px 0;
+  border-radius: 14px;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent calc(100% - 16px), var(--wr-slab-1) calc(100% - 16px), var(--wr-slab-2) calc(100% - 4px), rgba(0, 0, 0, 0.35) 100%),
+    radial-gradient(60% 120% at 30% 100%, rgba(232, 196, 138, 0.07), transparent 70%);
+  min-width: 0;
+  /* A prop's short action never widens the page; focus rings keep 8px of room. */
+  overflow-x: clip; overflow-clip-margin: 8px;
+}
+.wr-prop { position: relative; flex: none; width: 88px; height: 76px; margin-bottom: 10px; }
+.wr-prop .wr-art { position: absolute; right: 0; bottom: 0; width: 64px; height: 64px; z-index: 1; overflow: visible; }
+.wr-shelf { display: flex; gap: 6px; margin-left: auto; align-items: flex-end; }
+.wr-prop-secret {
+  width: 72px; height: 76px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer;
+  pointer-events: auto;
+}
+.wr-prop-secret .wr-art { right: 4px; }
+.wr-prop-secret:hover { background: rgba(244, 241, 234, 0.07); }
+.wr-gather {
+  pointer-events: auto; align-self: center; min-height: 44px; margin: 0 0 12px 6px; padding: 0 14px;
+  border-radius: 10px; border: 1px solid rgba(232, 196, 138, 0.75); background: rgba(20, 20, 24, 0.86);
+  color: var(--wr-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.wr-gather:hover { border-color: #e8c48a; background: rgba(36, 38, 44, 0.92); }
+
+/* A seat at an object: it stands behind it, fades in, and the object plays one short action. */
+.wr-user { position: absolute; left: 0; bottom: 4px; height: 72px; animation: wr-fade 420ms ease-out both; }
+.wr-user > svg { display: block; height: 72px; width: auto; }
+.wr-user .wr-token { width: 36px; height: 36px; margin: 30px 0 0; font-size: 12px; }
+@keyframes wr-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.wr-part { transform-box: fill-box; }
+.wr-prop[data-action="spin"] .wr-arm { transform-origin: 100% 0; animation: wr-arm 900ms ease-in-out 300ms both; }
+.wr-prop[data-action="spin"] .wr-platter path { animation: wr-shimmer 1.6s ease-in-out 900ms 3 both; }
+.wr-prop[data-action="move"] .wr-piece { animation: wr-move 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) 500ms both; }
+.wr-prop[data-action="sip"] .wr-cup { transform-origin: 50% 100%; animation: wr-sip 1.8s ease-in-out 400ms both; }
+.wr-prop[data-action="sip"] .wr-steam { animation: wr-steam 2.6s ease-in-out 200ms both; }
+.wr-prop[data-action="sway"] .wr-leaves { transform-origin: 50% 100%; animation: wr-sway 2.4s ease-in-out 400ms both; }
+.wr-prop[data-action="roll"] .wr-ball { transform-origin: 50% 50%; animation: wr-roll 1.8s ease-in-out 400ms both; }
+
+@keyframes wr-arm { from { transform: rotate(0); } to { transform: rotate(-14deg); } }
+@keyframes wr-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes wr-move { from { transform: none; } 50% { transform: translate(4px, -6px); } to { transform: translate(8px, -1px); } }
+@keyframes wr-sip { 0%, 100% { transform: none; } 35%, 60% { transform: translateY(-5px) rotate(-10deg); } }
+@keyframes wr-steam { 0%, 100% { opacity: 0; transform: none; } 40% { opacity: 0.55; transform: translateY(-3px); } }
+@keyframes wr-sway { 0%, 100% { transform: none; } 25% { transform: rotate(3deg); } 70% { transform: rotate(-2deg); } }
+@keyframes wr-roll { 0%, 100% { transform: none; } 50% { transform: translateX(10px) rotate(70deg); } }
+
+/* Receipts: small, non-blocking, near the shelf. */
+.wr-receipt {
+  position: fixed; inset: auto 16px 16px auto; margin: 0; z-index: var(--wave-z-dialog, 90);
+  width: min(380px, calc(100vw - 32px)); max-height: min(70dvh, 520px); overflow: auto;
+  padding: 18px 18px 16px; border-radius: 14px; border: 1px solid var(--wr-line);
+  color: var(--wr-ink); background: linear-gradient(180deg, var(--wr-panel-2), var(--wr-panel));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+.wr-receipt[open] { display: grid; gap: 10px; }
+.wr-receipt-title { margin: 0; font-size: 18px; font-weight: 650; }
+.wr-receipt-lead { margin: 0; color: var(--wr-ink-2); font-size: 14px; }
+.wr-receipt .wr-btn { justify-self: start; }
+
+/* Phones: the card fills the width with a 16px gutter; seats wrap, every name stays whole. */
+@media (max-width: 720px) {
+  .wave-retro { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 14px; }
+  .wr-frame { padding: 18px 16px 16px; gap: 14px; }
+  .wr-title { font-size: 22px; }
+  .wr-seat { min-width: 84px; }
+  .wr-figure, .wr-figure > svg { height: 118px; }
+  .wr-figure { margin-top: -14px; }
+  .wr-seat::after { margin-top: -40px; height: 32px; }
+  .wr-foot { margin: 0 -16px -16px; padding: 12px 16px 14px; }
+  .wr-body { grid-template-columns: 1fr; }
+  .wr-prop { width: 80px; }
+  .wr-shelf { margin-left: 0; }
+}
+
+/* Still: reduced motion (system or the room setting) shows the end state at once. */
+:root[data-motion="reduced"] :is(.wave-retro, .wave-props) *,
+:root[data-motion="reduced"] .wave-retro[data-arrive] :is(.wr-seat, .wr-body, .wr-foot) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.wave-retro, .wave-props) * { animation: none !important; }
+}
+/* A hidden tab plays nothing. */
+:root[data-retro-paused] :is(.wave-retro, .wave-props) * { animation-play-state: paused !important; }

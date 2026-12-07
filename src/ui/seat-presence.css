@@ -1,0 +1,89 @@
+/* Voice name, a ring, and a heavier weight. The motion plays once, then the seat is still. */
+
+.house-seat[data-voice]::after,
+.agent-row[data-voice]::after,
+.glance-seat[data-voice]::after {
+  content: attr(data-voice);
+  margin-left: 4px;
+  color: var(--agent, var(--dim));
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+.house-seat[data-active="true"],
+.agent-row[data-active="true"],
+.glance-seat[data-active="true"] {
+  font-weight: var(--seat-weight, 700);
+  box-shadow: inset 0 0 0 1px var(--agent, var(--line));
+}
+
+.house-seat[data-active="true"]::after,
+.agent-row[data-active="true"]::after,
+.glance-seat[data-active="true"]::after {
+  font-weight: var(--seat-weight, 700);
+}
+
+.house-seat[data-size="small"] .mini,
+.agent-row[data-size="small"] .mini,
+.glance-seat[data-size="small"] .mini {
+  width: 16px;
+  height: 16px;
+  font-size: 8px;
+}
+
+[data-active="true"][data-motion] .mini {
+  transform-origin: 50% 80%;
+  animation-iteration-count: 1;
+  animation-fill-mode: none;
+  animation-duration: 0.7s;
+  animation-timing-function: var(--ease-out, ease-out);
+}
+
+[data-active="true"][data-motion="lean"] .mini { animation-name: seat-lean; }
+[data-active="true"][data-motion="drift"] .mini { animation-name: seat-drift; }
+[data-active="true"][data-motion="stamp"] .mini { animation-name: seat-stamp; }
+[data-active="true"][data-motion="flicker"] .mini { animation-name: seat-flicker; }
+[data-active="true"][data-motion="small"] .mini { animation-name: seat-small; }
+
+@keyframes seat-lean {
+  0%, 100% { transform: none; }
+  40% { transform: rotate(4deg); }
+}
+
+@keyframes seat-drift {
+  0%, 100% { transform: none; }
+  40% { transform: translateX(2px); }
+}
+
+@keyframes seat-stamp {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(2px); }
+}
+
+@keyframes seat-flicker {
+  0%, 100% { opacity: 1; }
+  40% { opacity: .55; }
+}
+
+@keyframes seat-small {
+  0%, 100% { transform: none; }
+  40% { transform: scale(1.06); }
+}
+
+.agent-row .seat-glance {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #f4f1ea;
+  font-size: var(--fs-xs, 12px);
+}
+
+.agent-row .seat-glance:empty { display: none; }
+
+/* Reduced motion: the seat keeps its weight and ring but does not move. */
+@media (prefers-reduced-motion: reduce) {
+  [data-active="true"][data-motion] .mini { animation: none; }
+}

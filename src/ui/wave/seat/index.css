@@ -1,0 +1,225 @@
+/* Seat sheet: the crossing from place to work. A work surface in both modes: crisp, dense, no idle
+   motion. Gunmetal tokens of its own (the W1-POLISH values), not the room's --panel/--card, which
+   turn brown or light blue with the house hour on main: text >= 6:1 and every control edge >= 3:1
+   on every ground below, at every hour. */
+.seat-sheet {
+  --ss-bg: #1c1f25;
+  --ss-raise: #23262d;
+  --ss-box: #16181d;
+  --ss-field: #0c0d10;
+  --ss-hover: #2a2e36;
+  --ss-open: #2e323b;
+  --ss-line: #3a404b;
+  --ss-control: #7a8190;
+  --ss-text: #f4f1ea;
+  --ss-dim: #c8c6d0;
+  --ss-focus: #f4f1ea;
+  --ss-ok: #8fd6a8;
+  --ss-warn: #f2c66d;
+  --ss-bad: #ff9b8f;
+  position: fixed;
+  z-index: var(--wave-z-dialog, 70);
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(calc(100dvh - 32px), var(--seat-sheet-above, 100dvh));
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* A control scrolled into view keeps its whole focus ring inside the scroll box. */
+  scroll-padding-block: 8px;
+  padding: 14px 14px 10px;
+  border: 1px solid var(--ss-control);
+  border-radius: 10px;
+  background: var(--ss-bg);
+  color: var(--ss-text);
+  font-family: var(--ar-font-ui, "OpenMono Kinky", "OpenMono Nerd", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+  font-size: var(--ar-font-size-base, 13.5px);
+  line-height: 1.4;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.4);
+  text-align: left;
+}
+.seat-sheet[hidden] { display: none; }
+/* The entrance tableau hides every other body child (tableau.css); the sheet opens over the place. */
+html.tableau-open body > section#seat-sheet.seat-sheet { visibility: visible; }
+/* TEMPORARY stopgap until the figures lane (defs.js) or tableau.css owns it: its zero-size sprite is a body child too, and a clipPath
+   whose shapes inherit visibility:hidden clips everything, so every portrait over the entrance
+   (the sheet's face included) painted as an empty plate. Kept visible; it has no size to show. */
+html.tableau-open body > svg#wf-sprite { visibility: visible; }
+.seat-sheet *, .seat-sheet *::before, .seat-sheet *::after { box-sizing: border-box; }
+.seat-sheet :focus-visible { outline: 2px solid var(--ss-focus); outline-offset: 2px; }
+/* :where() keeps the resets at class weight, so each block's own spacing below wins. */
+.seat-sheet :where(p, h2, h3, ul, dl, dd) { margin: 0; }
+.seat-sheet :where(ul) { list-style: none; padding: 0; }
+
+/* Phones and anything without an anchor: a bottom sheet above the keyboard. */
+.seat-sheet[data-layout="bottom"] {
+  left: 0;
+  right: 0;
+  bottom: var(--seat-sheet-lift, 0px);
+  top: auto;
+  width: auto;
+  max-height: min(85dvh, 640px, var(--seat-sheet-room, 85dvh));
+  border-radius: 14px 14px 0 0;
+  border-bottom: 0;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* The one entrance: <= 140 ms on the sheet itself, never under reduced motion. */
+@keyframes seat-sheet-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+:root:not([data-motion="reduced"]) .seat-sheet[data-enter] { animation: seat-sheet-in 140ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .seat-sheet[data-enter] { animation: none; }
+}
+
+.seat-sheet-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.seat-sheet-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--seat-disc, var(--ss-hover));
+  color: var(--seat-ink, #f4f1ea);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.seat-sheet-face[data-kind="figure"] { background: var(--ss-raise); }
+.seat-sheet-face > :not(:empty) { max-width: 100%; max-height: 100%; }
+.seat-sheet-titles { min-width: 0; }
+/* Room-wide heading rules (house hours, app.css) must not restyle the sheet's headings. */
+#seat-sheet .seat-sheet-title, #seat-sheet .seat-sheet-evidence-title { text-transform: none; letter-spacing: normal; }
+#seat-sheet .seat-sheet-title { color: var(--ss-text); }
+#seat-sheet .seat-sheet-evidence-title { color: var(--ss-dim); }
+.seat-sheet-title {
+  width: fit-content;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.seat-sheet-title:focus { outline: none; }
+.seat-sheet-title:focus-visible { outline: 2px solid var(--ss-focus); outline-offset: 1px; border-radius: 3px; }
+.seat-sheet-activity { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--ss-dim); margin-top: 5px; }
+.seat-sheet-word { color: var(--ss-text); font-weight: 600; }
+.seat-sheet-word[data-activity="working"] { color: var(--ss-ok); }
+.seat-sheet-word[data-activity="blocked"], .seat-sheet-word[data-activity="waiting"] { color: var(--ss-warn); }
+.seat-sheet-word[data-activity="failed"] { color: var(--ss-bad); }
+.seat-sheet-about { overflow-wrap: anywhere; }
+.seat-sheet[data-state="loading"] .seat-sheet-word { color: var(--ss-dim); font-weight: 400; }
+
+.seat-sheet-facts { display: grid; gap: 2px; margin-bottom: 10px; font-size: 12.5px; }
+.seat-sheet-fact { display: grid; grid-template-columns: 76px 1fr; gap: 8px; }
+.seat-sheet-fact dt { color: var(--ss-dim); }
+.seat-sheet-fact dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.seat-sheet-actions { display: grid; gap: 4px; margin-bottom: 10px; }
+.seat-sheet-actions[hidden] { display: none; }
+.seat-sheet-act {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--ss-control);
+  border-radius: 7px;
+  background: var(--ss-raise);
+  color: var(--ss-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.seat-sheet-act:hover { border-color: #9aa1b0; background: var(--ss-hover); }
+.seat-sheet-act[aria-expanded="true"] { border-color: #b4bac6; background: var(--ss-open); }
+.seat-sheet-key, .seat-sheet-note-keys {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--ss-control);
+  border-radius: 4px;
+  color: var(--ss-dim);
+  font: 600 11.5px/1.3 var(--ar-font-mono, "OpenMono Kinky", "OpenMono Nerd", ui-monospace, "SF Mono", Menlo, monospace);
+  text-align: center;
+}
+.seat-sheet-act-label { flex: 1; font-weight: 600; }
+.seat-sheet-act-where { color: var(--ss-dim); font-size: 12px; }
+
+.seat-sheet-steer { margin: 0 0 10px; padding: 10px; border: 1px solid var(--ss-line); border-radius: 7px; background: var(--ss-box); }
+.seat-sheet-steer[hidden], .seat-sheet-composer[hidden], .seat-sheet-note-result[hidden],
+.seat-sheet-notes-empty[hidden], .seat-sheet-proof[hidden], .seat-sheet-about[hidden] { display: none; }
+.seat-sheet-composer { display: grid; gap: 6px; margin-bottom: 8px; }
+.seat-sheet-note-label { font-weight: 600; }
+.seat-sheet-note-text {
+  width: 100%;
+  min-height: 52px;
+  resize: vertical;
+  padding: 7px 9px;
+  border: 1px solid var(--ss-control);
+  border-radius: 6px;
+  background: var(--ss-field);
+  color: var(--ss-text);
+  font: inherit;
+}
+.seat-sheet-note-text:disabled { color: var(--ss-dim); }
+.seat-sheet-note-count { color: var(--ss-dim); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.seat-sheet-note-hint { color: var(--ss-dim); font-size: 12.5px; }
+.seat-sheet-note-banner { color: var(--ss-warn); font-size: 12.5px; font-weight: 600; }
+.seat-sheet-note-actions { display: flex; align-items: center; gap: 12px; }
+.seat-sheet-note-send, .seat-sheet-note-cancel, .seat-sheet-close {
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seat-sheet-note-send { border: 1px solid #e9e4d8; background: #f4f1ea; color: var(--ss-bg); }
+.seat-sheet-note-send[aria-disabled="true"] { border-color: var(--ss-control); background: var(--ss-hover); color: var(--ss-dim); cursor: default; }
+.seat-sheet-note-cancel, .seat-sheet-close { border: 1px solid var(--ss-control); background: transparent; color: var(--ss-text); }
+.seat-sheet-note-keys { font-weight: 500; }
+.seat-sheet-note-result { font-size: 12.5px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.seat-sheet-note-result[data-kind="failed"], .seat-sheet-note-result[data-kind="empty"] { color: var(--ss-bad); }
+.seat-sheet-note-result[data-kind="unsure"] { color: var(--ss-warn); }
+.seat-sheet-note-result[data-kind="sending"] { color: var(--ss-dim); }
+.seat-sheet-notes-empty { color: var(--ss-dim); font-size: 12.5px; }
+.seat-sheet-notes { display: grid; gap: 6px; }
+.seat-sheet-note { font-size: 12.5px; }
+.seat-sheet-note-status { color: var(--ss-dim); }
+.seat-sheet-note[data-state="picked-up"] .seat-sheet-note-status { color: var(--ss-ok); }
+.seat-sheet-note[data-state="failed"] .seat-sheet-note-status { color: var(--ss-bad); }
+.seat-sheet-note-said { overflow-wrap: anywhere; }
+
+.seat-sheet-proof { display: flex; gap: 8px; margin: 0 0 10px; padding: 7px 10px; border: 1px solid var(--ss-line); border-radius: 7px; font-size: 12.5px; }
+.seat-sheet-proof-label { color: var(--ss-dim); }
+.seat-sheet-proof-value { overflow-wrap: anywhere; }
+
+.seat-sheet-evidence-title { margin-bottom: 4px; color: var(--ss-dim); font-size: 12px; font-weight: 600; }
+.seat-sheet-evidence-list { display: grid; gap: 6px; }
+.seat-sheet-ev { padding: 6px 0; border-top: 1px solid var(--ss-line); }
+.seat-sheet-ev:first-child { border-top: 0; padding-top: 0; }
+.seat-sheet-ev-meta { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ss-dim); }
+.seat-sheet-ev-source { font-weight: 600; color: var(--ss-text); }
+.seat-sheet-ev-age { font-variant-numeric: tabular-nums; }
+.seat-sheet-ev-link { margin-left: auto; color: #b9d4ff; text-underline-offset: 2px; }
+.seat-sheet-ev-text { overflow-wrap: anywhere; }
+.seat-sheet-ev-empty { color: var(--ss-dim); }
+
+.seat-sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--ss-line); }
+.seat-sheet-foot-hint { color: var(--ss-dim); font-size: 12px; }
+.seat-sheet-nav-status { margin: 0 0 10px; color: var(--ss-dim); font-size: 12.5px; }
+.seat-sheet-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .seat-sheet-act, .seat-sheet-note-send, .seat-sheet-note-cancel, .seat-sheet-close { min-height: 44px; }
+  .seat-sheet-ev-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+  .seat-sheet-foot-hint, .seat-sheet-key, .seat-sheet-note-keys { display: none; }
+}
+@media (forced-colors: active) {
+  .seat-sheet { border: 1px solid CanvasText; }
+}

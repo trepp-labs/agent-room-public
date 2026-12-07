@@ -1,0 +1,618 @@
+/* The living study. Everything animates through transform and opacity only.
+   Ambient motion stops in work mode, under reduced motion and while the page is hidden. */
+
+/* ---- The old entrance steps aside while the study is mounted ---- */
+html.ws-on .tableau-room { display: none; }
+html.ws-on #tableau::before { display: none; }
+/* Gunmetal charcoal of the stage's own, never the app's --bg (warm on some themes). */
+:root {
+  --ws-font: var(--ar-font-ui, "OpenMono Kinky", "OpenMono Nerd", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+}
+html.ws-on #tableau,
+/* The theme's per-phase tableau washes (wave/theme, :root[data-tableau-phase] #tableau, 1-2-0) out-rank the plain
+   rule (1-1-1) at morning and last light; the mounted stage keeps its own charcoal at every phase. */
+html.ws-on[data-tableau-phase] #tableau { background: #101216; }
+
+html.ws-on .tableau-copy {
+  inset: auto;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  left: 16px;
+  max-width: min(34rem, calc(100vw - 32px));
+  padding: 12px 18px 14px;
+  border-radius: 14px;
+  background: rgb(16 18 22 / 0.84);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+html.ws-on .tableau-kicker,
+html.ws-on .tableau-title { position: static; }
+html.ws-on .tableau-kicker { color: #c8c6d0; }
+html.ws-on .tableau-title {
+  max-width: none;
+  font-size: clamp(22px, 2vw, 26px);
+  font-family: var(--ws-font);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ws-detail { margin: 0; color: #c8c6d0; font: 14px/1.4 var(--ws-font); }
+
+html.ws-on #tableau-enter {
+  inset: auto;
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%);
+  height: 52px;
+  min-width: 220px;
+  padding: 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9a3036, #7a2127);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #fff7ef;
+  font: 650 17px/1 var(--ws-font);
+  letter-spacing: 0.01em;
+}
+html.ws-on #tableau-enter .tableau-cue,
+html.ws-on #tableau-enter .sr { display: none; }
+html.ws-on #tableau-enter:hover { background: linear-gradient(180deg, #a8363c, #86252b); }
+html.ws-on #tableau-enter:focus-visible { outline: 3px solid #f4f1ea; outline-offset: 3px; }
+.ws-enter-arrow { display: inline-flex; }
+
+/* ---- Stage and palette (evening is the base; hours below override) ---- */
+.ws {
+  --ws-s: 1;
+  --ws-left: 0px;
+  --ws-top: 0px;
+  --ws-px: 0;
+  --ws-py: 0;
+  --ws-wall-top: #1f2329;
+  --ws-wall-low: #333840;
+  --ws-floor-far: #363b42;
+  --ws-floor-near: #1a1d21;
+  --ws-sky-top: #3b3560;
+  --ws-sky-low: #d27a4a;
+  --ws-hills: #3a2a3a;
+  --ws-sun: #ffb070;
+  --ws-sun-on: 1;
+  --ws-moon-on: 0;
+  --ws-shade: #c99a55;
+  --ws-bulb: #ffe2a8;
+  --ws-dim: 0.2;
+  --ws-dim-tint: 12, 10, 24;
+  --ws-pool: 0.95;
+  --ws-lamp: 0.8;
+  --ws-shaft: 0.16;
+  --ws-fire: 0.85;
+  /* Light on the figures, per house hour: key from the lamp or window, shade turning away. */
+  --ws-fig-key: #ffbe80; --ws-fig-key-a: 0.24; --ws-fig-shade: #0b0c0f; --ws-fig-shade-a: 0.32; --ws-fig-side-a: 0.28; --ws-fig-rim-a: 0.2;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  color: #f4f1ea;
+  font: 13.5px/1.35 var(--ws-font);
+}
+
+:root[data-house="morning"] .ws {
+  --ws-wall-top: #464d57; --ws-wall-low: #565e69; --ws-floor-far: #5d646e; --ws-floor-near: #33383f;
+  --ws-sky-top: #9cc4e4; --ws-sky-low: #f2dcb0; --ws-hills: #6f8a6a; --ws-sun: #fff1c8;
+  --ws-dim: 0; --ws-pool: 0.45; --ws-lamp: 0.2; --ws-shaft: 0.42; --ws-fire: 0.35;
+  --ws-fig-key: #e6efff; --ws-fig-key-a: 0.2; --ws-fig-shade: #1a1420; --ws-fig-shade-a: 0.2; --ws-fig-side-a: 0.18; --ws-fig-rim-a: 0.16;
+}
+:root[data-house="afternoon"] .ws {
+  --ws-wall-top: #3c424b; --ws-wall-low: #4b525c; --ws-floor-far: #50575f; --ws-floor-near: #2a2e34;
+  --ws-sky-top: #8fb0d0; --ws-sky-low: #f0c98a; --ws-hills: #6a7a5a; --ws-sun: #ffe0a0;
+  --ws-dim: 0.06; --ws-pool: 0.6; --ws-lamp: 0.4; --ws-shaft: 0.32; --ws-fire: 0.5;
+  --ws-fig-key: #ffe2b4; --ws-fig-key-a: 0.22; --ws-fig-shade: #101216; --ws-fig-shade-a: 0.24; --ws-fig-side-a: 0.22; --ws-fig-rim-a: 0.16;
+}
+:root[data-house="night"] .ws {
+  --ws-wall-top: #121418; --ws-wall-low: #1f2329; --ws-floor-far: #22262b; --ws-floor-near: #101215;
+  --ws-sky-top: #0b1022; --ws-sky-low: #1d2440; --ws-hills: #0c0f1a; --ws-sun-on: 0; --ws-moon-on: 1;
+  --ws-dim: 0.42; --ws-pool: 1; --ws-lamp: 0.7; --ws-shaft: 0; --ws-fire: 1;
+  --ws-fig-key: #ff9c58; --ws-fig-key-a: 0.2; --ws-fig-shade: #060709; --ws-fig-shade-a: 0.44; --ws-fig-side-a: 0.38; --ws-fig-rim-a: 0.22;
+}
+/* The rooms lane's manual or automatic pick wins over the house clock when present. */
+:root[data-room-time="morning"] .ws {
+  --ws-wall-top: #464d57; --ws-wall-low: #565e69; --ws-floor-far: #5d646e; --ws-floor-near: #33383f;
+  --ws-sky-top: #9cc4e4; --ws-sky-low: #f2dcb0; --ws-hills: #6f8a6a; --ws-sun: #fff1c8; --ws-sun-on: 1; --ws-moon-on: 0;
+  --ws-dim: 0; --ws-pool: 0.45; --ws-lamp: 0.2; --ws-shaft: 0.42; --ws-fire: 0.35;
+  --ws-fig-key: #e6efff; --ws-fig-key-a: 0.2; --ws-fig-shade: #1a1420; --ws-fig-shade-a: 0.2; --ws-fig-side-a: 0.18; --ws-fig-rim-a: 0.16;
+}
+:root[data-room-time="afternoon"] .ws {
+  --ws-wall-top: #3c424b; --ws-wall-low: #4b525c; --ws-floor-far: #50575f; --ws-floor-near: #2a2e34;
+  --ws-sky-top: #8fb0d0; --ws-sky-low: #f0c98a; --ws-hills: #6a7a5a; --ws-sun: #ffe0a0; --ws-sun-on: 1; --ws-moon-on: 0;
+  --ws-dim: 0.06; --ws-pool: 0.6; --ws-lamp: 0.4; --ws-shaft: 0.32; --ws-fire: 0.5;
+  --ws-fig-key: #ffe2b4; --ws-fig-key-a: 0.22; --ws-fig-shade: #101216; --ws-fig-shade-a: 0.24; --ws-fig-side-a: 0.22; --ws-fig-rim-a: 0.16;
+}
+:root[data-room-time="evening"] .ws {
+  --ws-wall-top: #1f2329; --ws-wall-low: #333840; --ws-floor-far: #363b42; --ws-floor-near: #1a1d21;
+  --ws-sky-top: #3b3560; --ws-sky-low: #d27a4a; --ws-hills: #3a2a3a; --ws-sun: #ffb070; --ws-sun-on: 1; --ws-moon-on: 0;
+  --ws-dim: 0.2; --ws-pool: 0.95; --ws-lamp: 0.8; --ws-shaft: 0.16; --ws-fire: 0.85;
+  --ws-fig-key: #ffbe80; --ws-fig-key-a: 0.24; --ws-fig-shade: #0b0c0f; --ws-fig-shade-a: 0.32; --ws-fig-side-a: 0.28; --ws-fig-rim-a: 0.2;
+}
+:root[data-room-time="night"] .ws {
+  --ws-wall-top: #121418; --ws-wall-low: #1f2329; --ws-floor-far: #22262b; --ws-floor-near: #101215;
+  --ws-sky-top: #0b1022; --ws-sky-low: #1d2440; --ws-hills: #0c0f1a; --ws-sun-on: 0; --ws-moon-on: 1;
+  --ws-dim: 0.42; --ws-pool: 1; --ws-lamp: 0.7; --ws-shaft: 0; --ws-fire: 1;
+  --ws-fig-key: #ff9c58; --ws-fig-key-a: 0.2; --ws-fig-shade: #060709; --ws-fig-shade-a: 0.44; --ws-fig-side-a: 0.38; --ws-fig-rim-a: 0.22;
+}
+
+.ws-wall-top { stop-color: var(--ws-wall-top); }
+.ws-wall-low { stop-color: var(--ws-wall-low); }
+.ws-floor-far { stop-color: var(--ws-floor-far); }
+.ws-floor-near { stop-color: var(--ws-floor-near); }
+.ws-sky-top { stop-color: var(--ws-sky-top); }
+.ws-sky-low { stop-color: var(--ws-sky-low); }
+.ws-hills { fill: var(--ws-hills); }
+.ws-sun-disc { fill: var(--ws-sun); }
+.ws-sky-sun { opacity: var(--ws-sun-on); }
+.ws-sky-moon, .ws-sky-stars { opacity: var(--ws-moon-on); }
+.ws-lampshade { fill: var(--ws-shade); }
+.ws-bulb { fill: var(--ws-bulb); }
+
+/* ---- Weather at the window (html[data-weather], set by the rooms lane) ---- */
+.ws-weather-cloud, .ws-weather-rain, .ws-weather-snow, .ws-weather-fog { display: none; }
+:root[data-weather*="cloud"] .ws-weather-cloud,
+:root[data-weather*="overcast"] .ws-weather-cloud,
+:root[data-weather*="rain"] .ws-weather-cloud,
+:root[data-weather*="storm"] .ws-weather-cloud,
+:root[data-weather*="flood"] .ws-weather-cloud { display: inline; opacity: 0.8; }
+:root[data-weather*="rain"] .ws-weather-rain,
+:root[data-weather*="storm"] .ws-weather-rain,
+:root[data-weather*="flood"] .ws-weather-rain { display: inline; }
+:root[data-weather*="snow"] .ws-weather-snow { display: inline; }
+:root[data-weather*="fog"] .ws-weather-fog { display: inline; opacity: 0.55; }
+:root[data-weather*="cloud"] .ws, :root[data-weather*="overcast"] .ws,
+:root[data-weather*="rain"] .ws, :root[data-weather*="fog"] .ws { --ws-sun-on: 0; --ws-shaft: 0.06; }
+:root[data-weather*="storm"] .ws, :root[data-weather*="flood"] .ws { --ws-sun-on: 0; --ws-shaft: 0; --ws-dim: 0.38; }
+
+/* ---- Layers in world space (1600 x 900), fitted by --ws-s/--ws-left/--ws-top ---- */
+.ws-backdrop { display: contents; }
+.ws-world,
+.ws-doors,
+.ws-plates {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform: translate3d(calc(var(--ws-left) + var(--ws-px) * -12px), calc(var(--ws-top) + var(--ws-py) * -6px), 0) scale(var(--ws-s));
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ws-doors, .ws-plates { pointer-events: none; }
+/* Stacking: room art, then the dock fade, then doors and plates, then the dock's chips. The fade
+   darkens the floor under the dock but never the labels over it. */
+.ws-doors, .ws-plates { z-index: 2; }
+.ws::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: var(--ws-dock-h, 144px);
+  background: linear-gradient(rgb(12 13 16 / 0), rgb(12 13 16 / 0.88) 40%);
+  pointer-events: none;
+}
+.ws-room-art { position: absolute; left: -900px; top: -300px; }
+.ws-piece { position: absolute; pointer-events: none; }
+.ws-piece svg { display: block; overflow: visible; }
+
+/* ---- Light: one story, the pendant over the table brightest, hearth and lamp second ---- */
+.ws-light { position: absolute; inset: 0; z-index: 1100; pointer-events: none; }
+.ws-light > i { position: absolute; display: block; }
+.ws-dim { inset: -400px -1000px; background: rgb(var(--ws-dim-tint)); opacity: var(--ws-dim); }
+.ws-pool {
+  left: 520px; top: 430px; width: 560px; height: 380px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.34), rgba(255, 180, 90, 0.12) 55%, transparent);
+  opacity: var(--ws-pool);
+}
+.ws-cone {
+  left: 650px; top: 274px; width: 300px; height: 348px;
+  filter: blur(5px);
+  opacity: var(--ws-pool);
+}
+.ws-cone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(39% 0, 61% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(255, 228, 170, 0.21), rgba(255, 221, 160, 0.08) 55%, transparent);
+}
+.ws-lamp-glow {
+  left: -60px; top: 180px; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 210, 140, 0.3), transparent);
+  opacity: var(--ws-lamp);
+}
+.ws-shaft {
+  left: 466px; top: 66px; width: 520px; height: 560px;
+  clip-path: polygon(0 0, 44% 0, 100% 100%, 38% 100%);
+  background: linear-gradient(rgba(255, 244, 214, 0.5), rgba(255, 244, 214, 0));
+  opacity: var(--ws-shaft);
+}
+.ws-ember { left: 1240px; top: 300px; width: 360px; height: 300px; opacity: var(--ws-fire); }
+.ws-ember b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 150, 70, 0.3), transparent);
+  animation: ws-flicker 2.3s ease-in-out infinite alternate;
+}
+.ws-ember-2 { left: 1290px; top: 340px; width: 260px; height: 200px; }
+.ws-ember-2 b { animation-duration: 3.1s; animation-delay: -1.2s; }
+.ws-vignette {
+  inset: -400px -1000px;
+  background: radial-gradient(ellipse 60% 70% at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+@keyframes ws-flicker { from { transform: scale(1); opacity: 0.78; } to { transform: scale(1.04); opacity: 1; } }
+/* The fire sits behind everyone (z below the nearest figure) and flickers as one layer. */
+.ws-fire {
+  position: absolute;
+  left: 1380px;
+  top: 330px;
+  width: 80px;
+  height: 92px;
+  z-index: 440;
+  transform-origin: 50% 100%;
+  animation: ws-flame 1.6s ease-in-out infinite alternate;
+}
+.ws-fire svg { display: block; }
+@keyframes ws-flame { from { transform: scale(1, 0.94); } to { transform: scale(0.97, 1.05); } }
+
+.ws-dust { position: absolute; left: 480px; top: 80px; width: 560px; height: 520px; z-index: 1200; pointer-events: none; }
+.ws-dust i {
+  position: absolute;
+
+
+  width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(255, 238, 205, 0.55);
+  opacity: 0;
+  animation: ws-mote calc(16s + var(--i) * 1.3s) linear infinite;
+  animation-delay: calc(var(--i) * -2.1s);
+}
+@keyframes ws-mote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.5; }
+  100% { transform: translate(46px, -70px); opacity: 0; }
+}
+
+/* ---- Figures: transform-only walks, depth scale, quick turns ---- */
+.ws-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * 1px), 0);
+  transition: transform var(--ws-t, 0ms) cubic-bezier(0.45, 0.05, 0.35, 1);
+  pointer-events: none;
+}
+.ws-fig-inner {
+  position: absolute;
+  left: -90px;
+  top: -300px;
+  width: 180px;
+  height: 310px;
+  transform-origin: 90px 300px;
+  transform: scale(var(--d, 1));
+  transition: transform var(--ws-t, 0ms) cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.ws-fig-body {
+  width: 180px;
+  height: 310px;
+  transform-origin: 90px 300px;
+  transform: scaleX(var(--face, 1));
+  transition: transform 180ms ease-out;
+}
+.ws-fig-art { display: block; overflow: visible; }
+.ws-pose .ws-fig-art g, .ws-walk .ws-fig-art g { pointer-events: visiblePainted; cursor: pointer; }
+.ws-fig[data-state="idle"] .ws-fig-art { filter: saturate(0.78) brightness(0.9); }
+.ws-fig[data-state="unknown"] .ws-fig-art { filter: saturate(0.35) brightness(0.74); }
+.ws-fig.is-focused .ws-breathe { filter: drop-shadow(0 0 6px rgba(244, 241, 234, 0.75)); }
+
+/* Every moving part is an HTML layer, so walks and breathing run on the compositor. */
+.ws-breathe, .ws-pose, .ws-walk, .ws-part { position: absolute; inset: 0; transform-origin: 90px 300px; }
+.ws-walk { opacity: 0; }
+.ws-fig.is-walking .ws-pose { opacity: 0; }
+.ws-fig.is-walking .ws-walk { opacity: 1; animation: ws-bob 0.26s ease-in-out infinite alternate; }
+
+/* Ambient: breath for anyone with a known state; an unknown seat stands still. */
+.ws-fig:not([data-state="unknown"]) .ws-breathe { animation: ws-breath 4.6s ease-in-out infinite alternate; }
+.ws-fig[data-seat="architect"] .ws-breathe { animation-delay: -1.4s; }
+.ws-fig[data-seat="scout"] .ws-breathe { animation-delay: -2.9s; }
+.ws-fig[data-seat="grok"] .ws-breathe { animation-delay: -4.1s; }
+.ws-fig[data-seat="gpt"] .ws-breathe { animation-delay: -0.7s; }
+.ws-fig[data-seat="steward"] .ws-breathe { animation-delay: -3.5s; }
+.ws-fig[data-seat="eggbot"] .ws-breathe { animation-delay: -2.2s; }
+@keyframes ws-breath { from { transform: scaleY(1); } to { transform: scaleY(1.008); } }
+/* Walk: legs and arms swing from hip and shoulder; the body rises with each step. */
+.ws-fig.is-walking .ws-part-leg-near { animation: ws-step 0.52s ease-in-out infinite alternate; }
+.ws-fig.is-walking .ws-part-leg-far { animation: ws-step 0.52s ease-in-out infinite alternate-reverse; }
+.ws-fig.is-walking .ws-part-arm-near { animation: ws-swing 0.52s ease-in-out infinite alternate-reverse; }
+.ws-fig.is-walking .ws-part-arm-far { animation: ws-swing 0.52s ease-in-out infinite alternate; }
+.ws-fig.is-walking .ws-part-body { transform: rotate(3deg); }
+@keyframes ws-step { from { transform: rotate(17deg); } to { transform: rotate(-17deg); } }
+@keyframes ws-swing { from { transform: rotate(13deg); } to { transform: rotate(-13deg); } }
+@keyframes ws-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+
+/* ---- Nameplates: HTML, counter-scaled so names keep their size at any window ---- */
+.ws-seat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  max-width: 15em;
+  padding: 4px 10px 5px;
+  border: 1px solid color-mix(in srgb, var(--seat, #c8c6d0) 55%, transparent);
+  border-radius: 10px;
+  background: rgb(16 18 22 / 0.88);
+  color: #f4f1ea;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  transform: translate3d(calc((var(--x) + var(--pdx, 0)) * 1px), calc((var(--y) + var(--pdy, 8)) * 1px), 0) scale(calc(1 / var(--ws-s))) translateX(-50%);
+  transition: transform var(--ws-t, 0ms) cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.ws-seat:hover { background: rgb(28 31 37 / 0.95); }
+.ws-seat:focus { outline: none; }
+.ws-seat:focus-visible { outline: 3px solid #f4f1ea; outline-offset: 2px; z-index: 2; }
+.ws-name { font-size: 13px; font-weight: 650; white-space: nowrap; }
+.ws-name::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--seat, #c8c6d0);
+  vertical-align: 1px;
+}
+.ws-seat[data-state="unknown"] .ws-name::before { background: transparent; box-shadow: inset 0 0 0 1.5px #c8c6d0; }
+.ws-ev {
+  max-width: 100%;
+  font-size: 12px;
+  color: #c8c6d0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-portrait { display: none; }
+.ws-sr, .ws-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Doors: props that open areas; labels always visible ---- */
+.ws-door {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 3px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f4f1ea;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  transform: translate3d(calc((var(--x) + var(--ddx, 0)) * 1px), calc((var(--y) + var(--ddy, 0)) * 1px), 0) scale(calc(1 / var(--ws-s))) translate(-50%, -50%);
+}
+.ws-door-art svg { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.ws-door-label {
+  padding: 2px 9px 3px;
+  border: 1px solid rgb(200 198 208 / 0.45);
+  border-radius: 999px;
+  background: rgb(16 18 22 / 0.86);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ws-door:hover .ws-door-label { border-color: #c8c6d0; background: rgb(28 31 37 / 0.95); }
+.ws-door:focus { outline: none; }
+.ws-door:focus-visible .ws-door-label { outline: 3px solid #f4f1ea; outline-offset: 2px; }
+
+/* ---- Dock: area shortcuts under the Enter button ---- */
+.ws-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px max(12px, env(safe-area-inset-bottom, 0px));
+  height: var(--ws-dock-h, 144px);
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.ws-areas { max-width: 100%; overflow-x: auto; pointer-events: auto; scrollbar-width: none; }
+.ws-area-list { display: flex; gap: 6px; margin: 0; padding: 6px; list-style: none; }
+.ws-area {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px 0 9px;
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  border-radius: 999px;
+  background: rgb(28 31 37 / 0.92);
+  color: #f4f1ea;
+  font: 600 13px/1 var(--ws-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ws-area:hover { border-color: #c8c6d0; }
+.ws-area:focus { outline: none; }
+/* Inset, so the chip strip (it scrolls, and so clips) never cuts the ring of the chip at its edge. */
+.ws-area:focus-visible { outline: 3px solid #f4f1ea; outline-offset: -3px; }
+.ws-area-key {
+  min-width: 18px;
+  padding: 2px 4px;
+  border: 1px solid rgba(200, 198, 208, 0.45);
+  border-radius: 5px;
+  color: #c8c6d0;
+  font: 600 11px/1 var(--ws-font);
+  text-align: center;
+}
+.ws-keys { margin: 0; color: #c8c6d0; font-size: 12px; }
+
+/* Props open these on desktop; the row carries them only on phones, where props hide. */
+.ws-area-extra { display: none; }
+
+/* ---- The study is place-only: work mode never paints or animates it ---- */
+:root:not([data-room-mode="place"]) .ws { display: none; }
+
+/* ---- Motion off: work mode, reduced motion, hidden page ---- */
+:root[data-room-mode="work"] .ws *,
+:root[data-motion="reduced"] .ws * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ws * { animation: none !important; transition: none !important; }
+}
+
+/* ---- Short windows: fitted by script; trim the dock ---- */
+@media (max-height: 700px) and (min-width: 721px) {
+  .ws-keys { display: none; }
+  html.ws-on #tableau-enter { bottom: 64px; height: 48px; }
+  .ws { --ws-dock-h: 120px; }
+  .ws-seat { padding: 3px 8px 4px; }
+  .ws-name { font-size: 12px; }
+  .ws-ev { font-size: 11.5px; }
+}
+
+/* ---- Phones: the room becomes a backdrop and the agents a 4 + 3 grid of cards ---- */
+@media (max-width: 720px) {
+  html.ws-on.tableau-open body:has(#view-home:not([hidden])) { height: 100%; overflow: clip; }
+  html.ws-on #tableau {
+    --ws-shortcut-height: 44px;
+    --ws-shortcut-gap: 4px;
+    --ws-mobile-dock-width: min(30rem, calc(100% - 24px));
+    --ws-dock-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    --ws-dock-rows: 4;
+    --ws-enter-bottom: calc(var(--ws-dock-rows) * var(--ws-shortcut-height) + (var(--ws-dock-rows) - 1) * var(--ws-shortcut-gap) + var(--ws-dock-bottom) + 10px);
+  }
+  html.ws-on .tableau-copy { left: 12px; right: 12px; max-width: none; padding: 10px 14px 12px; }
+  html.ws-on .tableau-title { font-size: 22px; }
+  .ws-detail { font-size: 13px; }
+  .ws-backdrop { display: block; position: absolute; inset: 0; overflow: clip; }
+  .ws-world {
+    transform: translate3d(calc(50vw - 360px), 30px, 0) scale(0.45);
+    opacity: 0.45;
+    transition: none;
+  }
+  .ws-fig, .ws-doors, .ws-dust, .ws-keys { display: none; }
+  .ws-plates {
+    inset: 150px 0 calc(var(--ws-enter-bottom) + 58px);
+    width: auto;
+    height: auto;
+    transform: none;
+    display: grid;
+    align-content: start;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .ws-seat {
+    position: relative;
+    max-width: none;
+    min-height: 44px;
+    padding: 6px 4px 8px;
+    transform: none;
+    transition: none;
+    justify-content: flex-start;
+  }
+  .ws-seat:focus-visible { outline-offset: -3px; }
+  /* Head and shoulders: the card crops the full figure. */
+  .ws-portrait {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 84px;
+    overflow: hidden;
+  }
+  .ws-portrait svg { position: absolute; left: -16px; top: -10px; width: 96px; height: 165px; }
+  .ws-seat[data-station="circle"] { border-color: #f4f1ea; }
+  .ws-name { white-space: normal; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.25; }
+  .ws-name::before { display: none; }
+  .ws-ev {
+    white-space: normal;
+    font-size: 11.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  /* Phone: the cards scroll under a fixed dock, so the dock carries its own fade. */
+  .ws::after { display: none; }
+  .ws-dock { height: auto; padding: 30px 0 var(--ws-dock-bottom); background: linear-gradient(rgb(12 13 16 / 0), rgb(12 13 16 / 0.88) 40%); }
+  .ws-areas { width: var(--ws-mobile-dock-width); overflow: visible; }
+  .ws-area-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ws-shortcut-gap); padding: 0; }
+  .ws-area {
+    width: 100%;
+    height: var(--ws-shortcut-height);
+    justify-content: center;
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+    white-space: normal;
+  }
+  .ws-area-extra { display: list-item; }
+  html.ws-on #tableau-enter { bottom: var(--ws-enter-bottom); width: var(--ws-mobile-dock-width); }
+}
+
+@media (540px <= width <= 720px) and (max-height: 450px) {
+  html.ws-on #tableau {
+    --ws-dock-rows: 2;
+    --ws-mobile-dock-width: calc(100% - 24px);
+  }
+  .ws-area-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ws-plates { inset-block: 96px calc(var(--ws-enter-bottom) + 50px); }
+  .ws-portrait { display: none; }
+  html.ws-on #tableau-enter { height: 44px; }
+}
+
+/* Leader lines from a plate that had to step aside back to its figure's feet. */
+.ws-leaders { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; overflow: visible; pointer-events: none; }
+.ws-leaders line { stroke-width: var(--lw, 1.5); stroke-opacity: 0.75; stroke-linecap: round; }
+@media (max-width: 720px) { .ws-leaders { display: none; } }
+
+/* Short windows: compact plates so seven of them fit beside each other. */
+@media (max-height: 700px) and (min-width: 721px) {
+  .ws-seat { max-width: 12.5em; padding: 2px 7px 3px; }
+  .ws-name { font-size: 11.5px; }
+  .ws-ev { font-size: 11px; }
+}

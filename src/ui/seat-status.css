@@ -1,0 +1,13 @@
+/* A seat's own last word, under its glance. Wraps on a phone instead of running off the row. */
+.agent-row .seat-status {
+  display: block;
+  min-width: 0;
+  color: #c8c6d0;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.agent-row .seat-status:empty { display: none; }
+.agent-row .seat-status[data-state="blocked"] { color: #f4f1ea; font-weight: 600; }
+.agent-row .seat-status[data-state="stale"] { font-style: italic; }

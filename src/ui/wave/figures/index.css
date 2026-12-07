@@ -1,0 +1,92 @@
+/* Seat figures. Idle sway and blink in place mode only; none in work mode, under reduced motion,
+   or on a figure marked still. Transforms here sit on groups that carry no transform attribute. */
+
+.wf-fig, .wf-portrait { display: inline-block; vertical-align: middle; flex: none; }
+.wf-fig { --wf-rim: #ffe6c0; }
+
+.wf-fig .wf-sway {
+  transform-box: view-box;
+  transform-origin: 60px 140px;
+  --wf-dur: 7s; animation: wf-sway var(--wf-dur) ease-in-out infinite;
+}
+.wf-fig[data-pose="working-at-desk"] .wf-sway { transform-origin: 60px 84px; --wf-dur: 5.2s; animation: wf-nod var(--wf-dur) ease-in-out infinite; }
+.wf-fig .wf-blink {
+  transform-box: view-box;
+  transform-origin: 60px 63px;
+  --wf-dur: 5.6s; animation: wf-blink var(--wf-dur) ease-in-out infinite;
+}
+.wf-fig .wf-bob { --wf-dur: 0.9s; animation: wf-bob var(--wf-dur) ease-in-out infinite; }
+.wf-fig .wf-zz { --wf-dur: 4.2s; animation: wf-zz var(--wf-dur) ease-in-out infinite; }
+.wf-fig .wf-steam { --wf-dur: 3.2s; animation: wf-steam var(--wf-dur) ease-in-out infinite; }
+.wf-fig .wf-led { --wf-dur: 2.6s; animation: wf-led var(--wf-dur) ease-in-out infinite; }
+
+/* Stagger so a row of figures does not move in lockstep. */
+.wf-fig[data-seat="architect"] :is(.wf-sway, .wf-blink) { animation-delay: -1.3s; }
+.wf-fig[data-seat="scout"] :is(.wf-sway, .wf-blink) { animation-delay: -2.9s; }
+.wf-fig[data-seat="grok"] :is(.wf-sway, .wf-blink) { animation-delay: -4.1s; }
+.wf-fig[data-seat="gpt"] :is(.wf-sway, .wf-blink) { animation-delay: -0.7s; }
+.wf-fig[data-seat="steward"] :is(.wf-sway, .wf-blink) { animation-delay: -3.5s; }
+.wf-fig[data-seat="eggbot"] :is(.wf-sway, .wf-blink) { animation-delay: -5.2s; }
+
+@keyframes wf-sway { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.7deg); } }
+@keyframes wf-nod { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.6deg); } }
+@keyframes wf-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes wf-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes wf-zz { 0%, 100% { opacity: 0.35; transform: translateY(1px); } 50% { opacity: 0.9; transform: translateY(-2px); } }
+@keyframes wf-steam { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+@keyframes wf-led { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* Evening and night: the lamp is the light. Bodies dim a little, the rim warms and strengthens so
+   silhouettes still read on a dark floor. Portraits keep full strength. */
+:root:is([data-house="evening"], [data-house="night"]) .wf-fig { --wf-rim: #ffcf8a; }
+:root[data-house="evening"] .wf-fig { filter: brightness(0.94) saturate(0.95); }
+:root[data-house="night"] .wf-fig { filter: brightness(0.86) saturate(0.88) drop-shadow(-1px 0 1.5px rgb(255 196 120 / 0.28)); }
+
+/* Presence signatures (presence.js) on an active figure: a soft glow layer behind the body.
+   Motion is opacity and transform only; the kill rules below leave the static glow. */
+.wf-fig .wf-glow { opacity: 0; }
+.wf-fig[data-active] .wf-glow-a { opacity: 0.55; }
+.wf-fig[data-seat="claude"] { --wf-glow: #f0b47a; }
+.wf-fig[data-seat="grok"] { --wf-glow: #f4d38a; }
+.wf-fig[data-seat="architect"] { --wf-glow: #9a7bea; }
+.wf-fig[data-seat="scout"] { --wf-glow: #e06ca0; }
+.wf-fig[data-seat="steward"] { --wf-glow: #c084fc; }
+.wf-fig[data-seat="eggbot"] { --wf-glow: #7fe3f0; }
+.wf-fig[data-seat="gpt"] { --wf-glow: #7fe0b4; }
+/* Rishi: a purple lamp that breathes. */
+.wf-fig[data-active][data-seat="architect"] .wf-glow-a { --wf-dur: 4.8s; animation: wf-breathe var(--wf-dur) ease-in-out infinite; }
+/* Moira: rose, coral and orchid glow layers cross-fade, like a chameleon. */
+.wf-fig[data-active][data-seat="scout"] :is(.wf-glow-a, .wf-glow-b, .wf-glow-c) { --wf-dur: 9s; animation: wf-shift var(--wf-dur) ease-in-out infinite; }
+.wf-fig[data-active][data-seat="scout"] .wf-glow-b { animation-delay: -3s; }
+.wf-fig[data-active][data-seat="scout"] .wf-glow-c { animation-delay: -6s; }
+/* Tessa: a slow cyan pulse. */
+.wf-fig[data-active][data-seat="eggbot"] .wf-glow-a { --wf-dur: 3.6s; animation: wf-breathe var(--wf-dur) ease-in-out infinite; }
+/* Dot: small and low, floats. */
+.wf-fig[data-active][data-seat="gpt"] .wf-move { --wf-dur: 3.2s; animation: wf-hover var(--wf-dur) ease-in-out infinite; }
+/* Karen: stern. While active nothing on her moves: no sway, blink, bob or sleep marks. */
+.wf-fig[data-active][data-seat="steward"],
+.wf-fig[data-active][data-seat="steward"] * { animation: none !important; }
+
+@keyframes wf-breathe { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.75; } }
+@keyframes wf-shift { 0%, 100% { opacity: 0.6; } 33%, 66% { opacity: 0; } }
+@keyframes wf-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* No motion: work mode, reduced motion (core folds the OS setting into data-motion), still. */
+:root[data-room-mode="work"] :is(.wf-fig, .wf-fig *),
+:root[data-motion="reduced"] :is(.wf-fig, .wf-fig *),
+.wf-fig.wf-still, .wf-fig.wf-still * { animation: none !important; }
+
+/* Before core has painted data-motion, fall back to the OS preference. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) :is(.wf-fig, .wf-fig *) { animation: none !important; }
+  /* An explicit Full in Settings outranks the OS: undo cockpit-a11y.css's blanket 0.01 ms rule.
+     Each animated rule names its own --wf-dur so this can restore it. */
+  :root[data-motion="full"]:not([data-room-mode="work"]) :is(.wf-fig:not(.wf-still), .wf-fig:not(.wf-still) *) {
+    animation-duration: var(--wf-dur) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* Morning's blue-grey panels are lighter than the other hours; figures.js computes a ring colour
+   that holds 3:1 there (--wf-ring-morning), for registry colours too. */
+:root[data-house="morning"] .wf-portrait .wf-ring { stroke: var(--wf-ring-morning); }

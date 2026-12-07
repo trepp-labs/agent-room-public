@@ -1,0 +1,316 @@
+.live-status-awareness { flex: 0 0 auto; padding-bottom: 14px; }
+.live-status-awareness + .rail-panel { flex: 0 0 auto; }
+.live-status-awareness .panel-head { align-items: center; }
+.live-status-awareness nav { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+.live-status-awareness a { color: var(--text-muted); text-underline-offset: 3px; }
+.live-status-awareness a:hover { color: var(--text); }
+.live-status-awareness > p { margin: 0 14px 8px; }
+.live-status-source, .live-status-meta { font-size: 11px; color: var(--text-muted); }
+/* The panel's status line holds two lines from the first paint ("Board data stale · Agent activity ·
+   Activity ledger" plus its age wraps), so a stale first answer does not push the cards down. */
+.live-status-awareness > .live-status-source {
+  height: 32px;
+  line-height: 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.live-status-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  align-items: start;
+  gap: 8px;
+  list-style: none;
+  margin: 0 14px 8px;
+  padding: 0;
+}
+.live-status-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--agent, var(--border-strong));
+  border-radius: 9px;
+  background: var(--surface-raised);
+  overflow-wrap: anywhere;
+}
+.live-status-card h3 { margin: 0 0 6px; font-size: 13px; }
+.live-status-body { display: grid; justify-items: start; gap: 4px; }
+.live-status-body p { margin: 0; }
+.live-status-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.live-status-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+.live-status-stale { color: var(--sev-stale); }
+.live-status-build { color: var(--text-muted); font-size: 12px; }
+.live-status-list .live-status-work {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.live-status-details { margin: 4px 0; padding-inline-start: 18px; }
+.live-status-details li + li { margin-top: 5px; }
+
+/* Agent cards: one per seat. Seat color is the accent; state is an icon and a word, never color alone. */
+.agent-card { display: grid; gap: 6px; }
+.agent-card:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.agent-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.agent-card-avatar { flex: none; }
+.live-status-card .agent-card-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.agent-card-pill {
+  --pill: var(--border-strong);
+  --pill-icon: "\25CB";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--pill);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pill) 12%, var(--surface-raised));
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.agent-card-pill::before { content: var(--pill-icon); font-size: 12px; }
+.agent-card-pill[data-state="working"] { --pill: var(--sev-ok); --pill-icon: "\25B6\FE0E"; }
+.agent-card-pill[data-state="waiting"] { --pill: var(--sev-needs-you); --pill-icon: "\25D4"; }
+.agent-card-pill[data-state="blocked"] { --pill: var(--sev-stuck); --pill-icon: "\25A0"; }
+.agent-card-pill[data-state="idle"] { --pill: var(--text-muted); --pill-icon: "\25CB"; }
+.agent-card-pill[data-state="unknown"] { --pill: var(--border-strong); --pill-icon: "?"; }
+.agent-card-pill[data-state="unreachable"] { --pill: var(--sev-down); --pill-icon: "\26A0\FE0E"; }
+.agent-card-pill[data-state="loading"] { --pill-icon: "\2026"; color: var(--text-muted); }
+.agent-card-word {
+  margin: 0;
+  min-height: calc(2 * 18px);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 18px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.agent-card[data-stale="true"] .agent-card-word { color: var(--text-muted); font-style: italic; }
+.agent-card-active {
+  margin: 0;
+  height: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+/* Loading: grey bars in the same boxes the words will fill, so nothing moves when they land. Still, never pulsing. */
+.agent-card[data-state="loading"] :is(.agent-card-word, .agent-card-active)::before {
+  content: "";
+  display: block;
+  height: 10px;
+  margin-top: 4px;
+  width: 72%;
+  border-radius: 4px;
+  background: var(--border);
+}
+.agent-card[data-state="loading"] .agent-card-active::before { width: 40%; margin-top: 3px; }
+/* The error row is always there, hidden until needed, so an error landing never moves a card. */
+.agent-card-error { display: flex; align-items: center; gap: 10px; height: 32px; }
+.agent-card-error:not([data-shown]) { visibility: hidden; }
+.agent-card-reason {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.agent-card-reason::before { content: "\26A0\FE0E  "; }
+.agent-card-retry {
+  flex: none;
+  min-height: 28px;
+  min-width: 64px;
+  padding: 0 12px;
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.agent-card-retry:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.agent-card-retry:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.agent-card-retry[aria-disabled="true"] { cursor: progress; }
+.agent-card .live-status-body { padding-top: 6px; border-top: 1px solid var(--border); }
+/* Fixed line boxes so the Board block's height is known before the Board answers. The tallest it gets:
+   6 + 1 (top) + seat 16 + badges 18 + task 2 x 18 + "+N rows" 16 + builds 16 + time 16 + 5 gaps of 4 = 145px.
+   Every line but the task is one line, so loading, loaded and failed all hold the same space. */
+.agent-card .live-status-body p {
+  max-width: 100%;
+  line-height: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.agent-card .live-status-body .live-status-work { white-space: normal; }
+.agent-card .live-status-body .live-status-work { line-height: 18px; }
+.agent-card .live-status-badges { height: 18px; flex-wrap: nowrap; overflow: hidden; }
+.agent-card .live-status-badge { line-height: 14px; }
+.agent-card[data-board] .live-status-body { height: 145px; overflow: hidden; align-content: start; }
+.agent-card-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Steer note from the card: a button, an inline composer, and the seat's latest notes.
+   Nothing here moves on its own: the area changes only when Warren opens, sends or acts. */
+.agent-card-steer { display: grid; gap: 6px; min-width: 0; }
+.agent-card-note-open,
+.agent-card-note-send,
+.agent-card-note-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.agent-card-note-open { justify-self: start; }
+.agent-card-note-icon { font-size: 13px; line-height: 1; }
+.agent-card-note-send { border-color: var(--text); }
+:is(.agent-card-note-open, .agent-card-note-send, .agent-card-note-cancel):hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+:is(.agent-card-note-open, .agent-card-note-send, .agent-card-note-cancel):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+/* Off while sending, before the queue answers, or while an earlier outcome is unknown: dashed, same text colour. */
+.agent-card-note-send[aria-disabled="true"] { border-style: dashed; cursor: not-allowed; }
+.agent-card-composer {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.agent-card-note-label { color: var(--text); font-size: 12px; font-weight: 650; }
+.agent-card-note-text {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--text-muted);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+}
+.agent-card-note-text:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.agent-card-note-text[readonly] { cursor: progress; }
+.agent-card-steer p { margin: 0; }
+.agent-card-note-count { justify-self: end; min-width: 10ch; text-align: end; color: var(--text-muted); font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.agent-card-note-hint { color: var(--text-muted); font-size: 11.5px; line-height: 16px; }
+.agent-card-note-banner { color: var(--text); font-size: 11.5px; font-weight: 650; line-height: 16px; }
+.agent-card-note-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Holds three 24px lines from the first Send on, so a later outcome does not move the card; 24px lines
+   also give the Steer desk link inside it a 24px target. */
+.agent-card-note-result {
+  height: 72px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 24px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.agent-card-note-result:is([data-kind="refused"], [data-kind="unsure"], [data-kind="empty"])::before { content: "\26A0\FE0E  "; }
+/* The Steer desk link inside the warning line: inline text, so it needs no row of its own. */
+.agent-card-note-desk {
+  display: inline-block;
+  min-height: 24px;
+  vertical-align: top;
+  line-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.agent-card-note-desk:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* Held after a close Warren did not just ask for: the composer and the outcome line keep their boxes,
+   unseen and out of reach, until his next click or key (then the card shrinks inside that input). */
+.agent-card-steer[data-hold-form] .agent-card-composer[hidden] { display: grid !important; visibility: hidden; }
+.agent-card-steer[data-hold-result] .agent-card-note-result[hidden] { display: -webkit-box !important; visibility: hidden; }
+/* A fixed box for up to three fixed rows: reading, empty, failed and loaded all take the same space.
+   Row: 4 (top) + 1 (border) + status 16 + note 16 = 37px; box: 3 x 37 + 2 gaps of 4 = 119px. */
+.agent-card-notes-box { height: 119px; overflow: hidden; }
+.agent-card-notes-empty { color: var(--text-muted); font-size: 11.5px; line-height: 16px; }
+.agent-card-notes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.agent-card-note {
+  box-sizing: border-box;
+  height: 37px;
+  display: grid;
+  align-content: start;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--border);
+}
+.agent-card-note > p { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agent-card-note-status { color: var(--text-muted); font-size: 11px; line-height: 16px; }
+.agent-card-note-said { color: var(--text); font-size: 12px; line-height: 16px; }
+/* Phones: 16px text so iOS does not zoom into the textarea, and full-width actions. */
+@media (max-width: 600px) {
+  .agent-card-note-text { font-size: 16px; line-height: 22px; }
+  .agent-card-note-actions > button { flex: 1 1 0; min-height: 36px; }
+}
+.agent-card-note-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

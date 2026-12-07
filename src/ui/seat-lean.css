@@ -1,0 +1,14 @@
+/* A spoken line. The sitter leans four pixels into the room, then settles back.
+   The WT mark and the red trim stay on the chair.
+   The return timing stays on the seat. This file does not replace it. */
+
+.tableau-seat.is-speaking .tableau-person {
+  translate: 0 -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tableau-seat.is-speaking .tableau-person {
+    translate: none;
+    transition: none;
+  }
+}

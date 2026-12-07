@@ -1,0 +1,30 @@
+/* One past moment, held in the house for a minute. Reduced motion keeps it still. */
+
+.evening-visit {
+  margin: 0;
+  max-width: 16rem;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--house-lamp, #c47a3a) 35%, transparent), transparent);
+  background-size: 220% 100%;
+  animation: evening-visit 60s linear forwards;
+}
+
+.evening-visit[data-motion="still"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evening-visit {
+    animation: none;
+  }
+}
+
+@keyframes evening-visit {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Side by side · Agent Room</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/app.css">
+<link rel="stylesheet" href="/ui/cockpit-tokens.css">
+<link rel="stylesheet" href="/ui/side-by-side.css">
+<script src="/ui/side-by-side.js" type="module"></script>
+</head>
+<body class="side-by-side">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="sbs-top">
+  <a class="sbs-back" href="/#/">Back to the room</a>
+  <h1>Side by side</h1>
+  <p class="hint">One task, several seats at once. The answers sit next to each other; pick the best one.
+    A pick is a mark on this Mac only: it sends, approves and spends nothing.</p>
+</header>
+<main id="main" class="sbs-main" tabindex="-1">
+  <form id="sbs-form" class="sbs-form" autocomplete="off">
+    <label class="field" for="sbs-text">Task</label>
+    <textarea id="sbs-text" maxlength="8000" rows="4" placeholder="Ask every picked seat the same thing…" aria-describedby="sbs-keys"></textarea>
+    <fieldset class="sbs-seats">
+      <legend>Seats <span class="hint">(pick 2 to 8)</span></legend>
+      <div id="sbs-seat-list" class="sbs-seat-list"></div>
+    </fieldset>
+    <div class="sbs-actions">
+      <button type="submit" class="go" id="sbs-send" disabled>Send to 0 seats</button>
+      <button type="button" class="ghost" id="sbs-stop" hidden>Stop</button>
+      <label class="sbs-toggle"><input type="checkbox" id="sbs-marks" checked> Mark agree and differ</label>
+    </div>
+    <p id="sbs-keys" class="hint">Ctrl+Enter sends. Once answers are in, press 1 to 8 to pick that column; press it again to unpick.</p>
+    <p id="sbs-err" class="err" role="alert"></p>
+  </form>
+
+  <section id="sbs-run" class="sbs-run" aria-labelledby="sbs-task" hidden>
+    <h2 id="sbs-task" class="sbs-task"></h2>
+    <div id="sbs-columns" class="sbs-columns" role="list" aria-label="Answers"></div>
+    <div id="sbs-summary"></div>
+  </section>
+
+  <section class="sbs-history-box" aria-labelledby="sbs-history-title" hidden>
+    <h2 id="sbs-history-title">Earlier runs</h2>
+    <ol id="sbs-runs" class="sbs-runs"></ol>
+  </section>
+  <p id="sbs-announce" class="sr" aria-live="polite"></p>
+</main>
+</body>
+</html>

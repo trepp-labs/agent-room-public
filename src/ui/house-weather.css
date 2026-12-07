@@ -1,0 +1,49 @@
+/* Sky from the pulls and the corrections. Sun, cloud, and fog already live on the house.
+   This adds rain, a brief overcast, a clearing, and the gray cast. The flood line is not a banner. */
+
+.house[data-sky="rain"]::before {
+  opacity: 1;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, #7f97ad 46%, transparent) 18%, transparent 42%);
+  background-size: 100% 48%;
+  animation: sky-rain 1.6s linear infinite;
+}
+.house[data-sky="overcast"]::before {
+  opacity: 1;
+  background: linear-gradient(180deg, color-mix(in srgb, #c5ccd6 34%, transparent), transparent 62%);
+  animation: sky-overcast 2.8s ease forwards;
+}
+.house[data-sky="clearing"]::before {
+  opacity: 1;
+  background: radial-gradient(160px 90px at 18% 0, color-mix(in srgb, var(--gold) 28%, transparent), transparent 74%);
+  animation: sky-clearing 3.2s ease forwards;
+}
+.house[data-sky="gray"]::before {
+  opacity: 1;
+  background: linear-gradient(180deg, color-mix(in srgb, #9aa3ad 38%, transparent), transparent 78%);
+}
+
+@keyframes sky-rain {
+  from { background-position: 0 -40%; }
+  to { background-position: 0 140%; }
+}
+@keyframes sky-overcast {
+  from { opacity: .25; }
+  to { opacity: .8; }
+}
+@keyframes sky-clearing {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+.house-weather[data-sky="rain"] { color: #8ea4b8; }
+.house-weather[data-sky="overcast"] { color: #c5ccd6; }
+.house-weather[data-sky="clearing"] { color: var(--gold); }
+.house-weather[data-sky="gray"] { color: #9aa3ad; }
+
+@media (prefers-reduced-motion: reduce) {
+  .house[data-sky="rain"]::before,
+  .house[data-sky="overcast"]::before,
+  .house[data-sky="clearing"]::before {
+    animation: none;
+  }
+}

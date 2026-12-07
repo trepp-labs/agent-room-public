@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordinator</title>
+<style>
+  :root { --bg:#0d0d0f; --panel:#151518; --line:#26262b; --text:#e8e6e3; --dim:#8b8a90; --accent:#b3202e;
+    /* Same cockpit tokens as src/ui/cockpit-tokens.css; this page does not load the room stylesheet. */
+    --focus:#ff6674; --link:#ff6674; --sev-stuck:#ff6674; --sev-down:#ff6674; --sev-down-bg:#3c1820; --notice-text:#f0c8cc; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; }
+  header, main { padding:20px 24px; }
+  header { border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  h1 { font-size:18px; margin:0; }
+  h2 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin:0 0 8px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:4px 10px; color:var(--dim); }
+  .chip strong { color:var(--text); font-weight:600; }
+  .chip.on { border-color:var(--sev-stuck); color:var(--sev-stuck); }
+  .claim-badge { display:inline-block; margin-top:6px; padding:2px 8px; border-color:#386150; color:#a2dcc4; font-size:12px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .handoff { flex:none; font-size:12px; border:1px solid var(--line); border-radius:999px; padding:2px 8px; color:var(--dim); white-space:nowrap; }
+  .handoff[data-handoff="running"] { border-color:#386150; color:#a2dcc4; }
+  .handoff[data-handoff="review"] { border-color:#6b5337; color:#dbc2a0; }
+  .handoff[data-handoff="done"] { border-color:#3a3a40; color:var(--text); }
+  .claim-badge.stale { border-color:#6b5337; color:#dbc2a0; }
+  button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  button.danger { background:var(--accent); border-color:var(--accent); font-weight:600; }
+  button:focus-visible { outline:2px solid var(--focus); outline-offset:1px; }
+  main { display:grid; gap:24px; max-width:880px; }
+  ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  li { border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .row { display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
+  .dim { color:var(--dim); }
+  .err { color:var(--sev-down); min-height:1.2em; }
+  form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .banner { margin:8px 0; padding:8px 10px; border:1px solid var(--accent); border-radius:8px; background:var(--sev-down-bg); color:var(--notice-text); }
+  .banner a { color:var(--link); }
+  select, input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+</style>
+<style>
+  /* Accessibility and widget states. Kept apart from the rules above (those belong to the color pass). */
+  :where(a[href], button, select, input, textarea, summary):focus-visible { outline:2px solid var(--focus, var(--accent, #b3202e)); outline-offset:2px; }
+  [data-widget-status][hidden] { display:none; }
+  [data-widget-status] time { margin-left:4px; color:var(--text-muted, var(--dim, #8b8a90)); }
+  [data-state="stale"] > [data-widget-status] { color:var(--sev-stale, #e2b34d); }
+  [data-state="error"] > [data-widget-status] { color:var(--sev-down, #f87171); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Coordinator</h1>
+  <span class="chip" id="everyone" role="status">Everyone responds: <strong>…</strong></span>
+  <span class="chip" id="mention" role="status">Mention gate: <strong>…</strong></span>
+  <span class="chip" id="kill" role="status">Kill switch: <strong>…</strong></span>
+  <span class="chip" id="budget" role="status">Budget limits: <strong>off</strong></span>
+  <button type="button" id="toggle-everyone" aria-pressed="false">Toggle everyone responds</button>
+  <button type="button" id="toggle-kill" aria-pressed="false" class="danger">Toggle kill switch</button>
+  <button type="button" id="toggle-budget" aria-pressed="false">Toggle budget limits</button>
+</header>
+<main>
+  <p class="dim">Grade and effort only. Bindings stay in Warren's grade file.</p>
+  <p class="err" id="err" role="alert"></p>
+  <section>
+    <h2>Tasks</h2>
+    <ul id="tasks"></ul>
+  </section>
+  <section id="cards-section" aria-labelledby="cards-title" data-state="loading" aria-busy="true">
+    <h2 id="cards-title">Decision cards</h2>
+    <p class="dim" data-widget-status>Loading cards…</p>
+    <ul id="cards"></ul>
+  </section>
+  <section>
+    <h2>Room notes</h2>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<script type="module">
+import { claimBadge, tickClaimBadges } from '/ui/lane10-expiring-claims.js';
+import { setWidgetState } from '/ui/widget-state.js';
+
+const $ = (id) => document.getElementById(id);
+const api = async (url, body) => {
+  const r = await fetch(url, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+};
+
+let room = { everyoneResponds: false, killed: false, budgetEnabled: false, mentionGate: true, notes: [] };
+let tasks = [];
+let cards = [];
+// Open answer forms by card id, reused across renders so a refresh keeps the pick, focus and typed text.
+let forms = new Map();
+let nextLoad = 0;
+let appliedLoad = 0;
+
+function chip(id, label, on, alert) {
+  const el = $(id);
+  el.classList.toggle('on', Boolean(alert && on));
+  $(`toggle-${id}`)?.setAttribute('aria-pressed', String(on));
+  // Chips are live regions: rewrite only on a real change so each event does not re-announce.
+  if (el.textContent === `${label}: ${on ? 'ON' : 'off'}`) return;
+  el.replaceChildren(document.createTextNode(label + ': '), Object.assign(document.createElement('strong'), { textContent: on ? 'ON' : 'off' }));
+}
+
+function answerForm(card, key) {
+  const form = document.createElement('form');
+  form.dataset.options = key;
+  const pick = document.createElement('select');
+  pick.setAttribute('aria-label', `Answer for: ${card.prompt}`);
+  for (const option of card.options) pick.add(new Option(option, option));
+  const go = document.createElement('button');
+  go.type = 'submit';
+  go.textContent = 'Answer';
+  form.append(pick, go);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    try {
+      await api(`/api/coordinator/cards/${card.id}/answer`, { by: 'warren', choice: pick.value });
+      await load();
+    } catch (err) { $('err').textContent = err.message; }
+  };
+  return form;
+}
+
+function render() {
+  chip('everyone', 'Everyone responds', room.everyoneResponds, true);
+  chip('mention', 'Mention gate', room.mentionGate, false);
+  chip('kill', 'Kill switch', room.killed, true);
+  chip('budget', 'Budget limits', room.budgetEnabled, true);
+  const aside = { blocked: 'Blocked', stopped: 'Stopped', failed: 'Failed', canceled: 'Canceled' };
+  $('tasks').replaceChildren(...(tasks.length ? tasks.map((task) => {
+    const li = document.createElement('li');
+    const row = document.createElement('div');
+    row.className = 'row';
+    const title = document.createElement('strong');
+    title.textContent = task.title;
+    const state = document.createElement('span');
+    state.className = 'handoff';
+    const label = task.handoff?.label ?? aside[task.status] ?? task.status;
+    if (task.handoff) {
+      state.dataset.handoff = task.handoff.status;
+      state.setAttribute('aria-label', `Handoff: ${task.handoff.label}`);
+    }
+    state.textContent = label;
+    row.append(title, state);
+    const meta = document.createElement('div');
+    meta.className = 'dim';
+    meta.textContent = `${task.agent ?? 'Unassigned'} · ${task.grade} · ${task.effort}` + (task.needs.length ? ` · needs ${task.needs.length}` : '') + (task.progress ? ` · ${task.progress}%` : '')
+      + (task.blockedOn ? ` · waiting on: ${cards.find((card) => card.id === task.blockedOn)?.prompt ?? 'a card'}` : '');
+    li.append(row, meta);
+    const badge = claimBadge(task);
+    if (badge) li.append(badge);
+    return li;
+  }) : [Object.assign(document.createElement('li'), { className: 'dim', textContent: 'No tasks yet.' })]));
+  const focused = document.activeElement;
+  const kept = forms;
+  forms = new Map();
+  $('cards').replaceChildren(...(cards.length ? cards.map((card) => {
+    const li = document.createElement('li');
+    const prompt = document.createElement('div');
+    prompt.textContent = card.prompt;
+    li.append(prompt);
+    if (card.banner) {
+      const banner = document.createElement('p');
+      banner.className = 'banner';
+      banner.setAttribute('role', 'note');
+      const deck = Object.assign(document.createElement('a'), { href: card.deckUrl, textContent: 'Open the Deck', target: '_blank', rel: 'noopener' });
+      banner.append(card.banner + ' ', deck);
+      li.append(banner);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'dim';
+    meta.textContent = card.status === 'answered'
+      ? `Answered by ${card.answeredBy}: ${card.answer}. Does not grant a gate.`
+      : `${card.kind} · for ${card.addressedTo}` + (card.from ? ` · from ${card.from}` : '');
+    li.append(meta);
+    if (card.status === 'open' && card.addressedTo === 'warren') {
+      const key = JSON.stringify(card.options);
+      let form = kept.get(card.id);
+      if (form?.dataset.options !== key) form = answerForm(card, key);
+      forms.set(card.id, form);
+      li.append(form);
+    }
+    return li;
+  }) : [Object.assign(document.createElement('li'), { className: 'dim', textContent: 'No open cards.' })]));
+  // Moving a node out and back in drops focus, so hand it back.
+  if (focused?.isConnected && document.activeElement !== focused) focused.focus();
+  const notes = room.notes.slice(-8).reverse();
+  $('notes').replaceChildren(...(notes.length ? notes.map((note) => {
+    const li = document.createElement('li');
+    li.textContent = note.text;
+    return li;
+  }) : [Object.assign(document.createElement('li'), { className: 'dim', textContent: 'No notes yet.' })]));
+}
+
+const cardsSection = $('cards-section');
+let loadedAt;
+
+async function load() {
+  const request = ++nextLoad;
+  let state;
+  try {
+    state = await api('/api/coordinator/state');
+  } catch (err) {
+    setWidgetState(cardsSection, { state: 'error', message: `Cards unavailable: ${err.message}`, updatedAt: loadedAt });
+    throw err;
+  }
+  if (request < appliedLoad) return;
+  appliedLoad = request;
+  loadedAt = new Date().toISOString();
+  room = state.room;
+  tasks = state.tasks;
+  cards = state.cards;
+  render();
+  setWidgetState(cardsSection, { state: cards.length ? 'ok' : 'empty' });
+}
+
+$('toggle-everyone').onclick = async () => {
+  $('err').textContent = '';
+  try { room = await api('/api/coordinator/room/everyone-responds', { on: !room.everyoneResponds }); render(); }
+  catch (err) { $('err').textContent = err.message; }
+};
+$('toggle-kill').onclick = async () => {
+  $('err').textContent = '';
+  try { await api('/api/coordinator/kill', { on: !room.killed }); await load(); }
+  catch (err) { $('err').textContent = err.message; }
+};
+$('toggle-budget').onclick = async () => {
+  $('err').textContent = '';
+  try { await api('/api/coordinator/budget', { enabled: !room.budgetEnabled }); await load(); }
+  catch (err) { $('err').textContent = err.message; }
+};
+
+setInterval(() => tickClaimBadges($('tasks')), 1000);
+
+let queued = false;
+const events = new EventSource('/api/coordinator/events');
+events.onopen = events.onmessage = () => {
+  if (queued) return;
+  queued = true;
+  setTimeout(async () => { queued = false; try { await load(); } catch (err) { $('err').textContent = err.message; } }, 20);
+};
+// Cards only refresh on events, so a dropped stream means the list may be out of date.
+let dropped = false;
+events.onerror = () => {
+  dropped = true;
+  if (['ok', 'empty'].includes(cardsSection.dataset.state)) {
+    setWidgetState(cardsSection, { state: 'stale', message: 'Live updates paused, reconnecting', updatedAt: loadedAt });
+  }
+};
+events.onopen = () => { if (dropped) { dropped = false; events.onmessage(); } };
+load().catch((err) => { $('err').textContent = err.message; });
+</script>
+</body>
+</html>

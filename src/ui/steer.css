@@ -1,0 +1,108 @@
+.steer { flex: none; }
+.steer .panel-head { background: var(--panel); }
+.steer .panel-head h2 { color: #f4f1ea; }
+.steer-hint,
+.steer-rows,
+.steer-err { margin-left: 18px; margin-right: 18px; }
+.steer-hint { margin-top: 0; color: #c8c6d0; }
+.steer-rows { list-style: none; margin-top: 0; margin-bottom: 8px; padding: 0; }
+.steer-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.steer-form {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.steer-name { color: #f4f1ea; font-weight: 600; overflow-wrap: anywhere; }
+.steer-form input { min-width: 0; color: #f4f1ea; }
+.steer-form input::placeholder { color: #c8c6d0; opacity: 1; }
+.steer button {
+  min-width: 24px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--card);
+  color: #f4f1ea;
+  font: inherit;
+  cursor: pointer;
+}
+.steer button:hover { border-color: #c8c6d0; }
+.steer :is(button, input):focus-visible { outline: 2px solid #f4f1ea; outline-offset: 2px; }
+.steer button[aria-disabled="true"] { cursor: wait; }
+.steer-notes {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.steer-notes:empty { margin: 0; }
+.steer-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+.steer-note button { grid-area: 1 / 2 / span 2; align-self: center; }
+.steer-status,
+.steer-note-text {
+  grid-column: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.steer-status { color: #f4f1ea; font-weight: 600; font-size: 0.875rem; }
+.steer-status span { margin-inline-end: 3px; }
+.steer-note-text {
+  color: #c8c6d0;
+}
+.steer-err { color: #f4f1ea; }
+.steer-err:empty { display: none; }
+.steer-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 520px) {
+  .steer-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .steer-name { grid-column: 1 / -1; }
+}
+
+/* What the last Queue note did. Icon + word carry the meaning; the rule only repeats it.
+   Two lines are always reserved, so a long reason never moves the rows below; the title holds the full line.
+   Colours are the cockpit tokens (cockpit-tokens.css): text, muted text, and the severity rule beside the line. */
+.steer-sent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  height: 2.8em;
+  line-height: 1.4;
+  margin: 6px 0 0;
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid transparent;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+.steer-sent-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.steer-sent-icon { display: inline-block; width: 1.1em; text-align: center; font-weight: 700; }
+.steer-sent-detail { color: var(--text-muted, var(--dim)); }
+.steer .steer-discard { min-height: 28px; padding: 2px 10px; }
+.steer-sent:is([data-state="sending"], [data-state="withdrawn"], [data-state="discarded"]) { border-color: var(--border-strong, var(--line-2)); }
+.steer-sent:is([data-state="queued"], [data-state="seen"], [data-state="delivered"]) { border-color: var(--sev-ok, var(--green)); }
+.steer-sent[data-state="unsure"] { border-color: var(--sev-needs-you, var(--gold)); }
+.steer-sent:is([data-state="failed"], [data-state="undelivered"]) { border-color: var(--sev-down, var(--red-2)); }
+/* Queue note is off while a send is out or for a held line: a dashed edge, not a colour, says so. */
+.steer-form button[aria-disabled="true"] { border-style: dashed; cursor: not-allowed; }

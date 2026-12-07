@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Agent Room: the round table</title>
+  <style>
+    @media (max-width: 64px) { .fine { display: none } }
+    @media (max-width: 32px) { .large { display: none } .small { display: inline } }
+  </style>
+  <defs>
+    <path id="sq" d="M381.3 100H642.7C723.7 100 764.2 100 800.7 112.1C855.4 133.3 890.7 168.6 911.9 223.3C924 259.8 924 300.3 924 381.3V642.7C924 723.7 924 764.2 911.9 800.7C890.7 855.4 855.4 890.7 800.7 911.9C764.2 924 723.7 924 642.7 924H381.3C300.3 924 259.8 924 223.3 911.9C168.6 890.7 133.3 855.4 112.1 800.7C100 764.2 100 723.7 100 642.7V381.3C100 300.3 100 259.8 112.1 223.3C133.3 168.6 168.6 133.3 223.3 112.1C259.8 100 300.3 100 381.3 100Z"/>
+    <clipPath id="clip"><use href="#sq"/></clipPath>
+    <filter id="drop" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <linearGradient id="base" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e323a"/>
+      <stop offset=".6" stop-color="#1b1e23"/>
+      <stop offset="1" stop-color="#111317"/>
+    </linearGradient>
+    <radialGradient id="toplight" cx="512" cy="40" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".32"/>
+      <stop offset=".16" stop-color="#ffffff" stop-opacity=".05"/>
+      <stop offset=".84" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".5"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="512" cy="512" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e2b34d" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#e2b34d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="back" x1="0" y1="-78" x2="0" y2="-46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5a616d"/>
+      <stop offset="1" stop-color="#363b44"/>
+    </linearGradient>
+    <linearGradient id="seat" x1="0" y1="-50" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b9772f"/>
+      <stop offset="1" stop-color="#f4c776"/>
+    </linearGradient>
+    <radialGradient id="top" cx="512" cy="492" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a3a39"/>
+      <stop offset=".55" stop-color="#2a2c30"/>
+      <stop offset="1" stop-color="#202227"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx="512" cy="500" r="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f2c069" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#f2c069" stop-opacity="0"/>
+    </radialGradient>
+    <g id="chair">
+      <rect x="-60" y="-50" width="120" height="94" rx="26" fill="url(#seat)"/>
+      <rect x="-70" y="-80" width="140" height="34" rx="17" fill="url(#back)"/>
+      <rect class="fine" x="-58" y="-78" width="116" height="3" rx="1.5" fill="#ffffff" fill-opacity=".25"/>
+    </g>
+  </defs>
+  <use class="shadow fine" href="#sq" transform="translate(0 12)" fill="#000000" fill-opacity=".5" filter="url(#drop)"/>
+  <g clip-path="url(#clip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#base)"/>
+    <g class="large">
+      <rect x="100" y="100" width="824" height="824" fill="url(#pool)"/>
+      <g transform="translate(512.0 220.0) rotate(0)"><use href="#chair"/></g>
+      <g transform="translate(789.7 421.8) rotate(72)"><use href="#chair"/></g>
+      <g transform="translate(683.6 748.2) rotate(144)"><use href="#chair"/></g>
+      <g transform="translate(340.4 748.2) rotate(216)"><use href="#chair"/></g>
+      <g transform="translate(234.3 421.8) rotate(288)"><use href="#chair"/></g>
+      <circle class="fine" cx="512" cy="524" r="212" fill="#000000" fill-opacity=".35"/>
+      <circle cx="512" cy="512" r="206" fill="#3b4049"/>
+      <circle cx="512" cy="512" r="194" fill="url(#top)"/>
+      <circle cx="512" cy="512" r="194" fill="url(#lamp)"/>
+      <path class="fine" d="M318 512A194 194 0 0 1 706 512" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="2"/>
+    </g>
+    <g class="small" display="none">
+      <circle cx="512.0" cy="212.0" r="64" fill="#f0b45a"/>
+      <circle cx="797.3" cy="419.3" r="64" fill="#f0b45a"/>
+      <circle cx="688.3" cy="754.7" r="64" fill="#f0b45a"/>
+      <circle cx="335.7" cy="754.7" r="64" fill="#f0b45a"/>
+      <circle cx="226.7" cy="419.3" r="64" fill="#f0b45a"/>
+      <circle cx="512" cy="512" r="190" fill="#3b4049"/>
+    </g>
+    <rect x="100" y="100" width="824" height="824" fill="url(#toplight)"/>
+  </g>
+  <use class="edge fine" href="#sq" fill="none" stroke="url(#rim)" stroke-width="3"/>
+</svg>

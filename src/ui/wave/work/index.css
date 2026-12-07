@@ -1,0 +1,280 @@
+@font-face {
+  font-family: "OpenMono Kinky";
+  src: local("OpenMono Kinky");
+}
+
+:root[data-room-mode="work"] {
+  --work-base: #111215;
+  --work-panel: #191b20;
+  --work-recess: #0b0c0e;
+  --work-line: #738095;
+  --work-ink: #f4f1ea;
+  --work-muted: #c8c6d0;
+  --work-focus: #aacdff;
+  --work-signal: #b8d5f2;
+  --work-mono: var(--ar-font-mono, "OpenMono Kinky", ui-monospace, "SF Mono", Menlo, monospace);
+  --bg: var(--work-recess);
+  --side: var(--work-base);
+  --panel: var(--work-base);
+  --card: var(--work-panel);
+  --field: var(--work-recess);
+  --top: var(--work-base);
+  --dim: var(--work-muted);
+  --faint: var(--work-muted);
+  --gold: var(--work-signal);
+  --line: #37414e;
+  --line-2: var(--work-line);
+  --house-wash: transparent;
+}
+
+:root[data-room-mode="work"] .room-header .top { gap: 8px; flex-wrap: wrap; }
+:root[data-room-mode="work"] .room-header .brand { min-inline-size: 0; }
+:root[data-room-mode="work"] .room-header .search { flex-basis: 21rem; min-inline-size: min(100%, 21rem); }
+:root[data-room-mode="work"] .room-header .house-light { display: none; }
+:root[data-room-mode="work"] .room-header .search input::placeholder,
+:root[data-room-mode="work"] #view-acp textarea::placeholder { color: var(--work-muted); opacity: 1; }
+
+:root[data-room-mode="work"] #view-acp {
+  background: var(--work-base);
+  color: var(--work-ink);
+}
+
+:root[data-room-mode="work"] #view-acp :is(.acp-flow, .acp-foot) {
+  background: var(--work-base);
+  box-shadow: none;
+  border-color: var(--work-line);
+}
+
+:root[data-room-mode="work"] #view-acp .acp-crumbs .node.hot {
+  background: var(--work-panel);
+  border-color: var(--work-line);
+  box-shadow: none;
+  font-weight: 650;
+}
+
+:root[data-room-mode="work"] #view-acp .acp-crumbs .arrow { color: var(--work-muted); }
+:root[data-room-mode="work"] #view-acp .acp-run-icon,
+:root[data-room-mode="work"] .house-light::before,
+:root[data-room-mode="work"] .stage::after,
+:root[data-room-mode="work"] .tableau-chair .torso { animation: none; }
+
+:root[data-room-mode="work"]:is(.is-hash-move, .is-doorway) .stage :is(#view-acp, #view-thread) {
+  animation: none;
+}
+:root[data-room-mode="work"] #view-acp .acp-stream { max-inline-size: none; gap: 8px; }
+:root[data-room-mode="work"] #view-acp .acp-tool { border-radius: 6px; }
+:root[data-room-mode="work"] #view-acp .acp-tool-verb { letter-spacing: .025em; }
+:root[data-room-mode="work"] #view-acp :is(.acp-cwd, .acp-tool-text) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root[data-room-mode="work"] #view-acp :is(.acp-run[data-run="running"], .acp-run[data-run="stopping"]) :is(.acp-run-word, .acp-run-icon),
+:root[data-room-mode="work"] #view-acp .acp-term-status:not([data-ok="true"], [data-ok="false"]) { color: var(--work-signal); }
+:root[data-room-mode="work"] #view-acp :is(.acp-run[data-run="running"], .acp-run[data-run="stopping"]) .acp-run-icon,
+:root[data-room-mode="work"] #view-acp .acp-stop[aria-disabled="true"] { background: var(--work-panel); }
+:root[data-room-mode="work"] #view-acp .acp-pill:is(.st-working, .st-starting, .tool-in_progress) { border-color: var(--work-line); }
+:root[data-room-mode="work"] #view-acp .acp-session-list > li:not([hidden]) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 44px;
+}
+
+:root[data-room-mode="work"] #view-acp :is(code, pre, .acp-diff-body) {
+  font-family: var(--work-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+:root[data-room-mode="work"] #view-acp :is(.acp-term, .acp-diff) {
+  border-color: var(--work-line);
+  border-radius: 6px;
+}
+
+:root[data-room-mode="work"] #view-acp :is(.acp-term, .acp-diff) > header {
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  background: var(--work-panel);
+  color: var(--work-muted);
+}
+
+:root[data-room-mode="work"] #view-acp .acp-term-out {
+  background: var(--work-recess);
+  color: var(--work-ink);
+  overscroll-behavior-inline: contain;
+  scroll-behavior: auto;
+  tab-size: 4;
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-wrap="false"] :is(.acp-term-out, [data-out]),
+:root[data-room-mode="work"] #view-acp .acp-term-out[data-work-wrap="false"] {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-wrap="true"] .acp-diff-body .ln {
+  min-inline-size: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-controls] {
+  display: grid;
+  gap: 6px;
+  padding: 8px 18px;
+  border-block-end: 1px solid var(--work-line);
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-command] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+:root[data-room-mode="work"] #view-acp :is([data-work-terminal-toolbar], [data-work-find]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-find] {
+  border-block-start: 1px solid var(--work-line);
+  padding-block-start: 6px;
+  color: var(--work-muted);
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-find][hidden],
+:root[data-room-mode="work"] #view-acp .acp-work-card[hidden] { display: none; }
+
+:root[data-room-mode="work"] :is(#view-acp, .work-shortcuts) .work-control,
+:root[data-room-mode="work"] #view-acp :is([data-work-terminal-toolbar], [data-work-find]) button,
+:root[data-room-mode="work"] #view-acp [data-work-copy],
+:root[data-room-mode="work"] #view-acp :is([data-work-find-input], [data-work-run-filter]) {
+  min-block-size: 32px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 3px 9px;
+  border: 1px solid var(--work-line);
+  border-radius: 4px;
+  background: var(--work-panel);
+  color: var(--work-ink);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+:root[data-room-mode="work"] #view-acp button[data-work-latest] { border-radius: 999px; }
+
+:root[data-room-mode="work"] #view-acp :is([data-work-find-input], [data-work-run-filter]) {
+  flex: 1 1 10rem;
+  max-inline-size: 100%;
+  background: var(--work-recess);
+  font-size: 13px;
+}
+
+:root[data-room-mode="work"] #view-acp [data-work-run-filter] { inline-size: min(100%, 19rem); }
+
+:root[data-room-mode="work"] #view-acp :is([data-work-find-input], [data-work-run-filter])::placeholder { color: var(--work-muted); }
+
+:root[data-room-mode="work"] #view-acp [data-work-find] label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  gap: 4px;
+  font-size: 12px;
+}
+
+:root[data-room-mode="work"] #view-acp :is([data-work-terminal-toolbar], [data-work-find]) button[aria-pressed="true"] {
+  background: #344458;
+  border-color: #819bb8;
+  color: #fff;
+}
+
+:root[data-room-mode="work"] #view-acp :is(.work-control, [data-work-copy], [data-work-terminal-toolbar] button, [data-work-find] button):hover:not(:disabled) {
+  border-color: var(--work-muted);
+}
+
+:root[data-room-mode="work"] :is(#view-acp, .work-shortcuts, .palette, .room-header) :focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: -3px;
+}
+
+:root[data-room-mode="work"] :is(#view-acp, .palette) :is(input, textarea, select, button):not(:disabled) { border-color: var(--work-line); }
+:root[data-room-mode="work"] .palette .palette-text :is(b, small) { white-space: normal; overflow-wrap: anywhere; }
+
+:root[data-room-mode="work"] #view-acp ::highlight(work-find-match) {
+  background-color: #334a64;
+  color: #eef6ff;
+  text-decoration: underline;
+}
+
+:root[data-room-mode="work"] #view-acp ::highlight(work-find-current) {
+  background-color: var(--work-focus);
+  color: var(--work-recess);
+  text-decoration: underline;
+}
+
+:root[data-room-mode="work"] #view-acp ::highlight(work-error-current) {
+  background-color: #592b35;
+  color: #ffced3;
+  text-decoration: underline;
+}
+
+:root[data-room-mode="work"] .work-shortcuts {
+  box-sizing: border-box;
+  inline-size: min(420px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid var(--work-line);
+  border-radius: 8px;
+  background: var(--work-panel);
+  color: var(--work-ink);
+}
+
+:root[data-room-mode="work"] .work-shortcuts header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+:root[data-room-mode="work"] .work-shortcuts h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--work-ink);
+}
+
+:root[data-room-mode="work"] .work-shortcuts dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0;
+  align-items: baseline;
+}
+
+:root[data-room-mode="work"] .work-shortcuts dd { color: var(--work-muted); margin: 0; }
+:root[data-room-mode="work"] .work-shortcuts kbd {
+  display: inline-block;
+  padding: 3px 6px;
+  border: 1px solid var(--work-line);
+  border-radius: 4px;
+  background: var(--work-recess);
+  color: var(--work-ink);
+  font: 12px/1.3 var(--work-mono);
+}
+
+@media (max-width: 420px) {
+  :root[data-room-mode="work"] body:has(#view-acp:not([hidden])) .room-header > #local-notice { display: none; }
+  :root[data-room-mode="work"] .room-header .search { flex: 1 1 100%; min-inline-size: 0; max-inline-size: none; order: 2; }
+  :root[data-room-mode="work"] .room-header .search input { font-size: 16px; padding-inline: 8px 36px; }
+  :root[data-room-mode="work"] #view-acp :is(.acp-flow, .acp-scroll, .acp-foot, [data-work-controls]) { padding-inline: 10px; }
+  :root[data-room-mode="work"] #view-acp .acp-tool { padding-inline: 8px; }
+  :root[data-room-mode="work"] #view-acp .acp-work-card { min-inline-size: 0; }
+  :root[data-room-mode="work"] #view-acp :is([data-work-find-input], [data-work-run-filter]) { font-size: 16px; }
+}

@@ -1,0 +1,13 @@
+/* A flood reading holds the window steady and low, the same as the lamp, until the line drops. */
+/* The hour still paints the glass. This only lowers it while the flood line is up. */
+
+body:has(#house-flood:not([hidden])) .tableau-window {
+  animation: none;
+  opacity: .28;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(#house-flood:not([hidden])) .tableau-window {
+    transition: none !important;
+  }
+}

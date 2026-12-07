@@ -1,0 +1,13 @@
+/* One quiet line when the current circle has no seats. */
+
+.circle-empty {
+  flex-basis: 100%;
+  margin: 0;
+  color: #c8c6d0;
+}
+
+.shared-entry #open-shared { min-block-size: 24px; }
+
+.circle-empty[hidden] {
+  display: none;
+}

@@ -1,0 +1,31 @@
+.condition-sheet {
+  margin: 14px 18px 0;
+  max-width: 40rem;
+  background: var(--surface-raised, #1b1b20);
+  border: 1px solid var(--border, #2c2c33);
+  border-left: 3px solid var(--accent, #e4364a);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text, #f4f1ea);
+}
+.condition-sheet h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted, #9b99a3);
+}
+.condition-sheet ul { margin: 0; padding: 0; list-style: none; }
+.condition-sheet li { padding: 2px 0; }
+.condition-sheet b {
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted, #9b99a3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .condition-sheet, .condition-sheet * { animation: none; transition: none; }
+}

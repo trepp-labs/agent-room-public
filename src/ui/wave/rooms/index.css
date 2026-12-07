@@ -1,0 +1,585 @@
+/* Rooms. The house light follows the hour; the weather follows the pulls and the corrections.
+   Light only: these layers tint the room and the glass, never a surface or a line of text.
+   Tokens other lanes read (they change with html[data-room-time]):
+     --room-light       color of the daylight or moonlight in the room
+     --room-light-level 0..1, how much of it reaches the floor
+     --room-lamp        lamp color; --room-lamp-level 0..1 (off by day, on in the evening, low at night)
+     --room-shadow      shadow color; --room-shadow-x / --room-shadow-y offset; --room-shadow-blur
+     --room-window-top / --room-window-bottom   the sky in the glass
+   Motion: transform and opacity only. Paused while hidden or in work mode, stopped under reduced motion. */
+
+:root {
+  --room-light: 223 233 245;
+  --room-light-level: .5;
+  --room-lamp: 226 179 77;
+  --room-lamp-level: .2;
+  --room-shadow: rgb(8 10 18 / .45);
+  --room-shadow-x: 18px;
+  --room-shadow-y: 10px;
+  --room-shadow-blur: 14px;
+  --room-window-top: #9fb7cc;
+  --room-window-bottom: #5f7a92;
+  --room-fade: 3s;
+}
+
+/* Morning: crisp, cool sunlight through the window, long soft shadows. */
+:root[data-room-mode="place"][data-room-time="morning"] {
+  --room-light: 223 233 245;
+  --room-light-level: .62;
+  --room-lamp-level: 0;
+  --room-shadow: rgb(10 16 30 / .42);
+  --room-shadow-x: 34px;
+  --room-shadow-y: 12px;
+  --room-shadow-blur: 18px;
+  --room-window-top: #cfe1f1;
+  --room-window-bottom: #86a7c4;
+}
+/* Afternoon: warm gold. */
+:root[data-room-mode="place"][data-room-time="afternoon"] {
+  --room-light: 241 196 106;
+  --room-light-level: .52;
+  --room-lamp-level: .12;
+  --room-shadow: rgb(34 18 4 / .5);
+  --room-shadow-x: 16px;
+  --room-shadow-y: 8px;
+  --room-shadow-blur: 10px;
+  --room-window-top: #f2d494;
+  --room-window-bottom: #c98d3e;
+}
+/* Evening: dim, amber lamps on, dusk in the window. */
+:root[data-room-mode="place"][data-room-time="evening"] {
+  --room-light: 196 112 58;
+  --room-light-level: .22;
+  --room-lamp: 229 154 74;
+  --room-lamp-level: .72;
+  --room-shadow: rgb(0 0 0 / .55);
+  --room-shadow-x: -22px;
+  --room-shadow-y: 10px;
+  --room-shadow-blur: 22px;
+  --room-window-top: #33356a;
+  --room-window-bottom: #c4693b;
+}
+/* Night: dark, moonlight, lamps low. */
+:root[data-room-mode="place"][data-room-time="night"] {
+  --room-light: 143 166 216;
+  --room-light-level: .16;
+  --room-lamp: 208 138 76;
+  --room-lamp-level: .34;
+  --room-shadow: rgb(0 0 0 / .65);
+  --room-shadow-x: 8px;
+  --room-shadow-y: 6px;
+  --room-shadow-blur: 26px;
+  --room-window-top: #0a1430;
+  --room-window-bottom: #1f2c55;
+}
+
+/* ---- The room (atmosphere host: .tableau-room or [data-room-atmosphere]) ---- */
+
+.room-atmos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.room-atmos > *,
+.room-light > * {
+  position: absolute;
+  pointer-events: none;
+}
+.room-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--room-fade) ease;
+}
+:root[data-room-time="morning"] .room-light[data-for="morning"],
+:root[data-room-time="afternoon"] .room-light[data-for="afternoon"],
+:root[data-room-time="evening"] .room-light[data-for="evening"],
+:root[data-room-time="night"] .room-light[data-for="night"] {
+  opacity: 1;
+}
+.room-light[data-for="morning"] {
+  background:
+    radial-gradient(70% 55% at 36% 16%, rgb(214 228 242 / .16), transparent 70%),
+    linear-gradient(180deg, rgb(180 200 222 / .07), transparent 60%);
+}
+.room-light[data-for="afternoon"] {
+  background:
+    radial-gradient(75% 60% at 38% 20%, rgb(241 196 106 / .15), transparent 72%),
+    linear-gradient(180deg, rgb(226 160 70 / .06), rgb(120 60 20 / .06));
+}
+.room-light[data-for="evening"] {
+  background:
+    radial-gradient(60% 45% at 36% 14%, rgb(196 105 59 / .12), transparent 70%),
+    linear-gradient(180deg, rgb(10 6 4 / .28), rgb(8 4 2 / .38));
+}
+.room-light[data-for="night"] {
+  background:
+    radial-gradient(40% 40% at 36% 14%, rgb(143 166 216 / .10), transparent 70%),
+    linear-gradient(180deg, rgb(2 4 14 / .46), rgb(1 2 8 / .56));
+}
+/* The lamp pool sits on the legacy lamp's spot (or a stage lane's --room-lamp-x). */
+.room-lamp {
+  left: var(--room-lamp-x, var(--tableau-lamp, 16%));
+  bottom: 6%;
+  width: 520px;
+  height: 420px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgb(var(--room-lamp) / .34), rgb(var(--room-lamp) / .1) 55%, transparent);
+}
+.room-light[data-for="morning"] .room-lamp { opacity: 0; }
+.room-light[data-for="afternoon"] .room-lamp { opacity: .25; }
+.room-light[data-for="evening"] .room-lamp { opacity: 1; }
+.room-light[data-for="night"] .room-lamp { opacity: .5; }
+
+/* Cloud shadow passing over the floor: cloud, rain, an overcast or a gray cast. */
+.room-cloud {
+  left: 0;
+  bottom: 4%;
+  width: 70vw;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .32), transparent);
+  opacity: 0;
+  transform: translateX(-80vw);
+  transition: opacity 2.8s ease;
+}
+:root:is([data-room-sky="cloud"], [data-room-sky="rain"], [data-room-sky="overcast"], [data-room-sky="gray"]) .room-cloud {
+  opacity: 1;
+  animation: room-cloud 46s linear infinite;
+}
+@keyframes room-cloud {
+  from { transform: translateX(-80vw); }
+  to { transform: translateX(120vw); }
+}
+
+/* A stalled pull hangs fog. */
+.room-fog {
+  inset: 30% 0 10%;
+  opacity: 0;
+  transition: opacity 3s ease;
+}
+.room-fog i {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(206 212 222 / .16), transparent);
+}
+.room-fog i:first-child { top: 6%; }
+.room-fog i:last-child { top: 46%; }
+:root[data-room-sky="fog"] .room-fog { opacity: 1; }
+/* Invisible layers do not animate. */
+:root[data-room-sky="fog"] .room-fog i:first-child { animation: room-drift 60s ease-in-out infinite alternate; }
+:root[data-room-sky="fog"] .room-fog i:last-child { animation: room-drift 84s ease-in-out -30s infinite alternate-reverse; }
+@keyframes room-drift {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+/* An overcast is brief and cool; a gray cast stays; a clearing lifts the light. */
+.room-cast {
+  inset: 0;
+  opacity: 0;
+  transition: opacity 2.8s ease;
+}
+:root[data-room-sky="overcast"] .room-cast { opacity: 1; background: linear-gradient(180deg, rgb(160 168 182 / .12), rgb(60 66 78 / .1)); }
+:root[data-room-sky="gray"] .room-cast { opacity: 1; background: linear-gradient(180deg, rgb(128 136 150 / .14), rgb(40 44 52 / .14)); }
+:root[data-room-sky="clearing"] .room-cast { opacity: 1; background: radial-gradient(80% 60% at 36% 14%, rgb(241 210 140 / .1), transparent 70%); }
+
+/* Flash flood: water held low across the floor until the reading drops it. */
+.room-water {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16%;
+  opacity: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, transparent, rgb(58 104 150 / .2) 40%, rgb(30 60 96 / .32));
+  transition: opacity 2.4s ease;
+}
+.room-water i {
+  position: absolute;
+  inset: 0 -20%;
+  background:
+    radial-gradient(38px 2px at 30% 30%, rgb(190 220 245 / .3), transparent),
+    radial-gradient(26px 2px at 75% 70%, rgb(190 220 245 / .22), transparent);
+  background-size: 140px 16px, 96px 12px;
+}
+:root[data-room-alert="flood"] .room-water { opacity: 1; }
+:root[data-room-alert="flood"] .room-water i { animation: room-drift 11s ease-in-out infinite alternate; }
+
+/* ---- The window (glass host: .tableau-window or [data-room-window]) ---- */
+
+.room-glass {
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.room-glass > * {
+  position: absolute;
+  inset: 0;
+}
+.room-pane {
+  opacity: 0;
+  transition: opacity var(--room-fade) ease;
+}
+:root[data-room-time="morning"] .room-pane[data-for="morning"],
+:root[data-room-time="afternoon"] .room-pane[data-for="afternoon"],
+:root[data-room-time="evening"] .room-pane[data-for="evening"],
+:root[data-room-time="night"] .room-pane[data-for="night"] {
+  opacity: 1;
+}
+.room-pane[data-for="morning"] { background: linear-gradient(180deg, #d6e6f4, #9ab8d2 70%, #b9cbb6); }
+.room-pane[data-for="afternoon"] { background: linear-gradient(180deg, #f4d899, #e2ad5c 65%, #b9793a); }
+.room-pane[data-for="evening"] { background: linear-gradient(180deg, #2c2f63, #7a4b6a 52%, #d07a40); }
+.room-pane[data-for="night"] { background: linear-gradient(180deg, #08112a, #13204a 70%, #1c2a52); }
+/* The glass sits over the window's own cross bars, so it draws them again on top. */
+.room-mullion {
+  z-index: 2;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 3.5px), #26282d calc(50% - 3.5px) calc(50% + 3.5px), transparent calc(50% + 3.5px)),
+    linear-gradient(180deg, transparent calc(50% - 3.5px), #26282d calc(50% - 3.5px) calc(50% + 3.5px), transparent calc(50% + 3.5px));
+}
+.room-moon {
+  inset: 14% auto auto 58%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e6ecf8;
+  box-shadow: 0 0 10px 3px rgb(200 214 245 / .45);
+  opacity: 0;
+  transition: opacity var(--room-fade) ease;
+}
+:root[data-room-time="night"] .room-moon { opacity: .92; }
+:root[data-room-time="night"]:is([data-weather="cloud"], [data-weather="rain"], [data-weather="fog"]) .room-moon { opacity: .22; }
+
+.room-overcast {
+  background: linear-gradient(180deg, rgb(120 128 142 / .72), rgb(80 86 98 / .5));
+  opacity: 0;
+  transition: opacity 2.8s ease;
+}
+:root[data-weather="cloud"] .room-overcast { opacity: .55; }
+:root[data-weather="rain"] .room-overcast { opacity: .7; }
+:root[data-weather="fog"] .room-overcast { opacity: .4; }
+
+.room-rain,
+.room-mist {
+  display: none;
+}
+.room-rain i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -100%;
+  height: 200%;
+  background: repeating-linear-gradient(103deg, transparent 0 7px, rgb(214 226 240 / .5) 7px 8px, transparent 8px 15px);
+  background-size: 100% 23px;
+  animation: room-fall .8s linear infinite;
+}
+.room-rain i:last-child { opacity: .55; animation-duration: 1.25s; transform: translateX(4px); }
+.room-mist {
+  inset: 10% -40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(226 230 236 / .55), transparent);
+  animation: room-drift 14s ease-in-out infinite alternate;
+}
+:root[data-weather="rain"] .room-rain { display: block; }
+:root:is([data-weather="fog"], [data-weather="cloud"]) .room-mist { display: block; }
+:root[data-weather="cloud"] .room-mist { opacity: .45; }
+@keyframes room-fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(50%); }
+}
+
+/* Sun shafts and dust, spilling from the window into the room. Only by day, only when no cloud covers it. */
+.room-beam {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: calc(100% - 9px);
+  z-index: 1;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--room-fade) ease;
+}
+/* The light is blurred on its own layer so the dust in it stays sharp. */
+.room-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--beam);
+  filter: blur(5px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+/* A low morning sun throws a long, soft patch of light; the afternoon sun a shorter, warmer one. */
+.room-beam[data-for="morning"] {
+  height: 460%;
+  transform: skewX(38deg);
+  --beam: linear-gradient(180deg, rgb(224 236 250 / .24), rgb(224 236 250 / .09) 60%, transparent);
+}
+.room-beam[data-for="afternoon"] {
+  height: 330%;
+  transform: skewX(-24deg);
+  --beam: linear-gradient(180deg, rgb(244 202 116 / .26), rgb(244 202 116 / .1) 60%, transparent);
+}
+:root[data-room-time="morning"] .room-beam[data-for="morning"],
+:root[data-room-time="afternoon"] .room-beam[data-for="afternoon"] {
+  opacity: 1;
+}
+/* The hour puts the sun in the window; cloud, rain or fog in the room's sky keeps it off the floor.
+   An Unknown sky is no weather, so the hour's light stays. */
+:root:is([data-weather="cloud"], [data-weather="rain"], [data-weather="fog"])[data-room-time] .room-beam[data-for] {
+  opacity: 0;
+}
+.room-dust {
+  position: absolute;
+  inset: 0;
+}
+.room-dust i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(255 248 230 / .55);
+  animation: room-mote 22s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+/* Dust moves only while its shaft is lit. */
+:root:not([data-weather="cloud"], [data-weather="rain"], [data-weather="fog"])[data-room-time="morning"] .room-beam[data-for="morning"] .room-dust i,
+:root:not([data-weather="cloud"], [data-weather="rain"], [data-weather="fog"])[data-room-time="afternoon"] .room-beam[data-for="afternoon"] .room-dust i {
+  animation-play-state: running;
+}
+.room-dust i:nth-child(1) { left: 34%; top: 12%; }
+.room-dust i:nth-child(2) { left: 46%; top: 26%; animation-duration: 28s; animation-delay: -9s; }
+.room-dust i:nth-child(3) { left: 52%; top: 8%; width: 2px; height: 2px; animation-duration: 19s; animation-delay: -4s; }
+.room-dust i:nth-child(4) { left: 40%; top: 38%; animation-duration: 31s; animation-delay: -15s; }
+.room-dust i:nth-child(5) { left: 58%; top: 20%; width: 2px; height: 2px; animation-duration: 25s; animation-delay: -2s; }
+.room-dust i:nth-child(6) { left: 44%; top: 50%; animation-duration: 34s; animation-delay: -20s; }
+@keyframes room-mote {
+  0% { transform: translate(0, 0); opacity: .2; }
+  50% { opacity: .9; }
+  100% { transform: translate(18px, 26px); opacity: .3; }
+}
+
+/* ---- Header: the room pill replaces the clock-only label; the advisory sits in the house ---- */
+
+:root[data-rooms="on"] #house-weather,
+:root[data-rooms="on"] #house-light[data-room-pill] { display: none; }
+.room-pill {
+  position: relative;
+  flex: none;
+}
+.room-pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  margin: 0;
+  padding: 3px 2px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim, #c8c6d0);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.room-pill-button:hover,
+.room-pill-button[aria-expanded="true"] { border-color: #8a8994; }
+.room-pill-room { color: var(--dim, #c8c6d0); }
+/* In the header the sky is the pane only (the old label's lamp dot); the word is read out, not shown. */
+.room-sky--icon { order: -1; }
+.room-sky--icon .room-sky-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.room-sky--house { color: var(--dim, #c8c6d0); font-size: 12px; }
+.room-field input::placeholder { color: #9b99a3; opacity: 1; }
+.room-sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.room-pill-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  width: 300px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line-2, #3a3a44);
+  border-radius: 10px;
+  background: #15161a;
+  color: #f4f1ea;
+  box-shadow: 0 16px 40px rgb(0 0 0 / .45);
+}
+@media (max-width: 720px) {
+  .room-pill-panel { position: fixed; top: 56px; left: 16px; right: 16px; width: auto; }
+}
+.room-settings {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #f4f1ea;
+  font-size: 13px;
+}
+.room-settings legend {
+  margin-bottom: 2px;
+  padding: 0;
+  color: #f4f1ea;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.room-field { display: grid; gap: 4px; min-width: 0; }
+.room-field label { color: #c8c6d0; font-size: 12px; }
+.room-field select,
+.room-field input[type="text"] {
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid #8a8994;
+  border-radius: 6px;
+  background: #0f1013;
+  color: #f4f1ea;
+}
+.room-check { display: flex; align-items: center; gap: 8px; }
+.room-check label { order: 2; color: #f4f1ea; font-size: 13px; }
+.room-check input { order: 1; width: 16px; height: 16px; margin: 0; accent-color: #e2b34d; }
+.room-hint, .room-note { margin: 0; color: #c8c6d0; font-size: 12px; line-height: 1.4; }
+.room-note:empty { display: none; }
+.room-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.room-apply {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid #c8c6d0;
+  border-radius: 6px;
+  background: transparent;
+  color: #f4f1ea;
+}
+.room-sky-pane {
+  position: relative;
+  width: 14px;
+  height: 11px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--room-window-top), var(--room-window-bottom));
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / .32);
+}
+.room-sky-pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+:root[data-weather="rain"] .room-sky-pane::after {
+  background: repeating-linear-gradient(103deg, transparent 0 3px, rgb(214 226 240 / .7) 3px 4px, transparent 4px 6px), rgb(90 98 112 / .5);
+}
+:root[data-weather="cloud"] .room-sky-pane::after { background: rgb(120 128 142 / .55); }
+:root[data-weather="fog"] .room-sky-pane::after { background: rgb(214 220 228 / .55); }
+
+/* The status region is always exposed and empty when dry; the plate inside it carries the look. */
+.room-advisory {
+  margin: 0;
+  pointer-events: none;
+}
+.room-advisory-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 34ch;
+  margin: 0;
+  padding: 8px 12px 9px;
+  border-left: 3px solid #e2b34d;
+  border-radius: 2px 6px 6px 2px;
+  background: rgb(12 14 20 / .86);
+  color: #f4f1ea;
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.room-advisory-kicker {
+  color: #e2b34d;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.room-advisory[data-place="entrance"] {
+  position: absolute;
+  top: 104px;
+  left: 32px;
+  z-index: 5;
+}
+.room-advisory[data-place="home"] { margin-top: 6px; }
+/* The house already says the same line when its own reading floods; one is enough. */
+#house-flood:not([hidden]) + .room-advisory { display: none; }
+
+@media (max-width: 680px) {
+  .room-advisory[data-place="entrance"] { top: 118px; left: 20px; right: 20px; }
+}
+
+/* The real sky outside: on the porch only, labelled, never on the window glass. */
+.room-outside {
+  margin: 6px 0 0;
+  color: var(--dim, #c8c6d0);
+  font-size: 12px;
+}
+.room-outside-label {
+  margin-right: 6px;
+  color: var(--text, #f4f1ea);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* ---- Place only: work mode never sees room light, weather, the sky in the pill or the advisory plate.
+   The pill keeps the room name in work mode, as the old label did; the empty status region stays mounted. ---- */
+
+:root:not([data-room-mode="place"]) :is(.room-atmos, .room-glass, .room-beam, .room-sky, .room-outside, .room-advisory-plate) {
+  display: none !important;
+}
+
+/* ---- Motion policy ---- */
+
+:root[data-room-fade="cut"] { --room-fade: 0s; }
+:root[data-room-paused] :is(.room-atmos, .room-glass, .room-beam) *,
+:root[data-room-mode="work"] :is(.room-atmos, .room-glass, .room-beam) * {
+  animation-play-state: paused !important;
+}
+:root[data-motion="reduced"] {
+  --room-fade: 0s;
+}
+:root[data-motion="reduced"] :is(.room-atmos, .room-glass, .room-beam) *,
+:root[data-motion="reduced"] :is(.room-atmos, .room-glass) {
+  animation: none !important;
+  transition: none !important;
+}
+/* Under reduced motion the weather still shows, as a still picture: no dust and no passing cloud. */
+:root[data-motion="reduced"] :is(.room-dust, .room-cloud) { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.room-atmos, .room-glass, .room-beam) *,
+  :is(.room-atmos, .room-glass) { animation: none !important; transition: none !important; }
+  :is(.room-dust, .room-cloud) { display: none !important; }
+}

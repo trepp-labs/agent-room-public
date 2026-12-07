@@ -1,0 +1,30 @@
+# Coding agents the room can start over ACP (Agent Client Protocol). See docs/acp.md.
+# Nothing here is bundled. The room spawns `command` from PATH; if the binary is missing,
+# the room shows the `install` line instead.
+# `command` is a flow list: the binary, then its arguments. Never a shell string.
+- id: claude
+  name: Claude Code
+  command: [claude-agent-acp]
+  mode: default
+  install: "npm install -g @agentclientprotocol/claude-agent-acp, then sign in once with `claude`"
+  note: "Uses the local Claude Code login. Pulls @anthropic-ai/claude-agent-sdk under Anthropic's own terms."
+
+- id: codex
+  name: Codex
+  command: [codex-acp]
+  install: "npm install -g @agentclientprotocol/codex-acp, then sign in once with `codex login`"
+  note: "Uses the local Codex (ChatGPT) login."
+
+- id: cursor
+  name: Cursor
+  command: [cursor-agent, acp]
+  auth: cursor_login
+  install: "curl https://cursor.com/install -fsS | bash, then sign in once with `cursor-agent login`"
+  note: "Uses the local Cursor login (auth method cursor_login). Call it cursor-agent: `agent` on PATH may be another tool."
+
+# Add any other ACP agent with one more block. Uncomment and edit:
+# - id: custom
+#   name: My Agent
+#   command: [my-agent, --acp]
+#   install: "how to install my-agent, in one line"
+#   note: "optional: login, limits, anything Warren should know"

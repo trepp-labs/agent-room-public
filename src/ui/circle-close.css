@@ -1,0 +1,14 @@
+/* One closing line after the last person leaves. The strip beside it is empty. */
+
+.circle-closing {
+  margin: 8px 0 0;
+  color: var(--dim);
+}
+
+.circle-closing[hidden] {
+  display: none;
+}
+
+.circle-presence[hidden] {
+  display: none;
+}

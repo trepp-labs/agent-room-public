@@ -1,0 +1,240 @@
+@import url("./fonts.css");
+@import url("./themes.css");
+
+/* Density tokens. Compact tightens spacing and row heights; consumers read the tokens. */
+:root {
+  --ar-space-1: 4px;
+  --ar-space-2: 8px;
+  --ar-space-3: 12px;
+  --ar-space-4: 16px;
+  --ar-gap: 12px;
+  --ar-row-h: 32px;
+  --ar-radius: 8px;
+}
+:root[data-density="compact"] {
+  --ar-space-1: 2px;
+  --ar-space-2: 6px;
+  --ar-space-3: 8px;
+  --ar-space-4: 12px;
+  --ar-gap: 8px;
+  --ar-row-h: 26px;
+  --ar-radius: 6px;
+}
+/* Touch keeps 44px targets in either density. */
+@media (pointer: coarse), (max-width: 720px) {
+  :root, :root[data-density="compact"] { --ar-row-h: 44px; }
+}
+
+/* Gear in the header row, beside the room's other controls. */
+.wave-settings-gear {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+.wave-settings-gear span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wave-settings-gear svg { width: 16px; height: 16px; fill: currentColor; fill-rule: evenodd; }
+.wave-settings-gear:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+@media (pointer: coarse), (max-width: 720px) {
+  .wave-settings-gear { width: 44px; height: 44px; }
+}
+
+/* The dialog. Dense, flat, keyboard-first. No motion. */
+.wave-settings {
+  width: min(780px, calc(100vw - 32px));
+  height: min(620px, calc(100dvh - 48px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.wave-settings::backdrop { background: rgb(0 0 0 / .55); }
+.ws-shell { display: flex; flex-direction: column; height: 100%; }
+.ws-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ar-gap);
+  padding: var(--ar-space-3) var(--ar-space-4);
+  border-bottom: 1px solid var(--line);
+}
+.ws-head h2 { margin: 0; color: var(--text); font-size: 15px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.ws-hint { margin: 0; color: var(--dim); font-size: 12px; flex: 1; min-width: 0; }
+.ws-notice {
+  margin: 0;
+  padding: var(--ar-space-2) var(--ar-space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: inset 3px 0 0 var(--gold);
+  color: var(--text);
+  font-size: 12px;
+}
+.ws-body { flex: 1; display: grid; grid-template-columns: 176px minmax(0, 1fr); min-height: 0; }
+.ws-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--ar-space-2);
+  border-right: 1px solid var(--line);
+  background: var(--side);
+}
+.ws-tab {
+  min-height: var(--ar-row-h);
+  padding: 0 var(--ar-space-3);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim);
+  text-align: left;
+  font-size: 13px;
+}
+.ws-tab:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ws-tab[aria-selected="true"] { color: var(--text); background: var(--card); box-shadow: inset 2px 0 0 var(--text); }
+/* Scroll padding keeps a focused control's ring inside the scroller when focus scrolls it into view. */
+.ws-panels { min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding: 8px; }
+.ws-panel { padding: var(--ar-space-3) var(--ar-space-4) var(--ar-space-4); }
+.ws-panel:focus-visible { outline-offset: -2px; }
+.ws-panel h3 { margin: var(--ar-space-4) 0 var(--ar-space-2); color: var(--dim); font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.ws-lede, .ws-note { margin: 0 0 var(--ar-space-2); color: var(--dim); font-size: 12px; }
+.ws-note:empty { display: none; }
+.ws-group { display: grid; gap: var(--ar-space-1); }
+
+.ws-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: var(--ar-space-1) var(--ar-space-2);
+}
+.ws-row-wide { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.6fr) auto; margin-bottom: var(--ar-space-2); }
+.ws-label { display: flex; align-items: baseline; gap: var(--ar-space-2); min-width: 0; font-size: 13px; }
+.ws-label span { overflow-wrap: anywhere; }
+.ws-label code { color: var(--dim); font-size: 11px; }
+.ws-input, .ws-select {
+  min-height: var(--ar-row-h);
+  min-width: 0;
+  padding: 0 var(--ar-space-2);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 13px;
+}
+.ws-input::placeholder { color: var(--dim); opacity: 1; }
+.ws-input[aria-invalid="true"] { border-color: var(--red-2); }
+.ws-err { grid-column: 2 / -1; margin: 0; color: var(--red-2); font-size: 12px; }
+.ws-err:empty { display: none; }
+.ws-range { min-width: 0; padding: 0; border: 0; background: none; accent-color: var(--text); }
+.ws-output { min-width: 4.5em; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.ws-button, .ws-close {
+  min-height: var(--ar-row-h);
+  padding: 0 var(--ar-space-3);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ws-button:hover:not(:disabled), .ws-close:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.ws-button:disabled { color: var(--dim); opacity: 1; border-color: var(--line); }
+/* Red marks the edge only; the words stay --text so they clear 4.5:1 at every hour, hovered or not. */
+.ws-danger { border-color: var(--red-2); color: var(--text); box-shadow: inset 3px 0 0 var(--red-2); }
+.ws-close { display: inline-flex; align-items: center; gap: var(--ar-space-2); margin-left: auto; }
+.ws-close kbd { color: var(--dim); font-size: 11px; }
+.ws-actions { display: flex; flex-wrap: wrap; gap: var(--ar-space-2); margin-top: var(--ar-space-4); }
+.ws-inline { display: flex; align-items: center; gap: var(--ar-space-2); }
+.ws-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ar-space-2); margin-top: var(--ar-space-4); }
+.ws-confirm-text { margin: 0; font-size: 13px; }
+
+.ws-fieldset { margin: 0 0 var(--ar-space-4); padding: 0; border: 0; min-width: 0; }
+.ws-fieldset legend { margin-bottom: var(--ar-space-2); padding: 0; color: var(--dim); font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.ws-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--ar-space-2);
+  min-height: var(--ar-row-h);
+  padding: 0 var(--ar-space-2);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.ws-choice:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.ws-choice input { flex: none; width: auto; min-height: 0; margin: 0; padding: 0; accent-color: var(--text); }
+.ws-choice-name { min-width: 8em; }
+.ws-choice-note { color: var(--dim); font-size: 12px; }
+.ws-swatch { display: inline-flex; gap: 0; margin-left: auto; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; }
+.ws-swatch i { width: 14px; height: 14px; }
+.ws-swatch i:nth-child(1) { background: var(--bg); }
+.ws-swatch i:nth-child(2) { background: var(--card); }
+.ws-swatch i:nth-child(3) { background: var(--dim); }
+.ws-swatch i:nth-child(4) { background: var(--accent); }
+
+.ws-preview {
+  margin-top: var(--ar-space-2);
+  padding: var(--ar-space-3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+.ws-preview p { margin: 0; overflow-wrap: anywhere; }
+.ws-preview-ui { font-family: var(--ar-font-ui); font-size: var(--ar-font-size-base); }
+.ws-preview-mono { margin-top: var(--ar-space-2) !important; font-family: var(--ar-font-mono); font-size: calc(var(--ar-font-size-base) - 1px); color: var(--dim); }
+
+.ws-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--ar-space-2) var(--ar-space-4); margin: 0; font-size: 13px; }
+.ws-facts dt { color: var(--dim); }
+.ws-facts dd { margin: 0; }
+
+.ws-status { margin: 0; padding: var(--ar-space-2) var(--ar-space-4); border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; min-height: 1.45em; }
+.ws-slot:not(:empty) { margin-top: var(--ar-space-4); padding-top: var(--ar-space-3); border-top: 1px solid var(--line); }
+
+/* Phones: the dialog fills the screen and the sections become a scrolling strip. */
+@media (max-width: 720px) {
+  .wave-settings { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  .ws-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .ws-nav { flex-direction: row; overflow-x: auto; scroll-padding-inline: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ws-tab { flex: none; }
+  .ws-tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--text); }
+  .ws-row, .ws-row-wide { grid-template-columns: minmax(0, 1fr) auto; }
+  .ws-row .ws-label { grid-column: 1 / -1; }
+  .ws-err { grid-column: 1 / -1; }
+  .ws-hint { display: none; }
+  .ws-choice-name { min-width: 0; }
+}
+.ws-button[aria-pressed="true"] { background: var(--card); border-color: var(--text); }
+
+/* A thread or seat page held from home covers the whole phone screen, header included
+   (mobile.css, lane L3). The gear then floats at the top right, left of the Help corner's
+   44px spot, and the thread head keeps that strip clear. */
+@media (max-width: 720px) {
+  html.is-held body:has(#view-thread:not([hidden]), #view-agent:not([hidden])) .wave-settings-gear {
+    position: fixed;
+    z-index: 6; /* above the held page (stay.css z-index 5) */
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: 60px;
+    background: var(--panel);
+  }
+  html.is-held #view-thread:not([hidden]) .thread-head { padding-inline-end: 112px; }
+  /* The room crossing's mode pill floats in the same strip (right 64px, about 84px wide, above
+     the gear). With it mounted the gear steps left of the pill, and the thread head clears both. */
+  html.is-held body:has(.crossing-pill):has(#view-thread:not([hidden]), #view-agent:not([hidden])) .wave-settings-gear { right: 160px; }
+  html.is-held body:has(.crossing-pill) #view-thread:not([hidden]) .thread-head { padding-inline-end: 212px; }
+}
+
+/* Compact reaches the dense work surfaces too: the conversation, the side rail, the roster. */
+:root[data-density="compact"] #view-thread #log { row-gap: 14px; padding: 14px 18px 16px; }
+:root[data-density="compact"] #view-thread #log .msg header { min-height: 22px; }
+:root[data-density="compact"] .side-body { gap: 10px; }
+:root[data-density="compact"] .agent-row { padding-block: 4px; }

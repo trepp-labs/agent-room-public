@@ -1,0 +1,16 @@
+[Unit]
+Description=Agent Room GitHub event dispatcher
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/agent-room
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=%h/.config/agent-room-events/env
+ExecStart=/usr/bin/env node %h/Projects/agent-room/ops/event-service/service.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

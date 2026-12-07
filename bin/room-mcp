@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// Stdio MCP shim: newline-delimited JSON-RPC on stdin -> POST <ROOM_URL>/mcp -> one JSON line per reply on stdout.
+//   claude mcp add agent-room -- node /abs/path/bin/room-mcp --as <agentId>
+// stdout carries only JSON-RPC; logs go to stderr and never include message contents.
+import { createInterface } from 'node:readline';
+import { parseArgs } from 'node:util';
+import { INTERNAL_ERROR, PARSE_ERROR, error } from '../src/mcp/jsonrpc.js';
+
+function fail(message) {
+  process.stderr.write(`room-mcp: ${message}\n`);
+  process.exit(1);
+}
+
+let values;
+try {
+  ({ values } = parseArgs({
+    args: process.argv.slice(2),
+    options: {
+      as: { type: 'string', default: process.env.ROOM_AGENT || '' },
+      url: { type: 'string', default: process.env.ROOM_URL || 'http://127.0.0.1:4310' },
+    },
+    strict: true,
+  }));
+} catch (err) {
+  fail(err.message);
+}
+
+function assertLoopback(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    fail(`not a URL: ${raw}`);
+  }
+  // The room serves plain http on loopback only; userinfo is refused so the URL means what it shows.
+  if (url.protocol !== 'http:' || url.username || url.password) fail('room-mcp only talks to http://localhost');
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) fail('room-mcp only talks to http://localhost');
+  return url.origin;
+}
+
+const endpoint = `${assertLoopback(values.url)}/mcp`;
+const agent = values.as;
+let session;
+let version;
+let initBody; // replayed to open a fresh session if the room restarts (404 on our session id)
+let ready = Promise.resolve(); // settles when the latest initialize has its reply
+let renewing = null; // one shared re-initialize at a time
+let closed = false;
+const inflight = new Map(); // request id -> AbortController
+
+const write = (msg) => process.stdout.write(`${JSON.stringify(msg)}\n`);
+const isReply = (body) => body && typeof body === 'object' && !Array.isArray(body) && body.jsonrpc === '2.0';
+
+async function post(body, signal) {
+  const used = session;
+  const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
+  if (agent) headers['x-room-agent'] = agent;
+  if (used) headers['mcp-session-id'] = used;
+  if (version) headers['mcp-protocol-version'] = version;
+  // redirect: 'error' keeps every hop on the loopback origin checked above.
+  const res = await fetch(endpoint, { method: 'POST', headers, body, signal, redirect: 'error' });
+  const text = await res.text();
+  let parsed;
+  try {
+    parsed = text ? JSON.parse(text) : undefined;
+  } catch { /* non-JSON body: handled by the caller */ }
+  return { res, parsed, used };
+}
+
+function renew(stale) {
+  if (session !== stale) return Promise.resolve(); // someone already renewed it
+  renewing ??= (async () => {
+    process.stderr.write('room-mcp: session expired, reinitializing\n');
+    session = undefined;
+    const { res } = await post(initBody);
+    session = res.headers.get('mcp-session-id') || undefined;
+  })().finally(() => { renewing = null; });
+  return renewing;
+}
+
+async function forward(line, msg, id, controller) {
+  const isInit = msg?.method === 'initialize';
+  const signal = controller?.signal;
+  try {
+    if (!isInit) await ready;
+    if (closed || signal?.aborted) return;
+    let { res, parsed, used } = await post(line, signal);
+    if (res.status === 404 && used && initBody && !isInit) {
+      await renew(used);
+      ({ res, parsed } = await post(line, signal));
+    }
+    if (isInit && isReply(parsed) && parsed.result) {
+      initBody = line;
+      session = res.headers.get('mcp-session-id') || undefined;
+      version = parsed.result.protocolVersion || version;
+    }
+    if (res.status === 202) return;
+    if (isReply(parsed)) {
+      // Transport-level errors come back with id null; give them the request's id so the client can match them.
+      write(parsed.id === null && id !== undefined ? { ...parsed, id } : parsed);
+      return;
+    }
+    const reason = typeof parsed?.error === 'string' ? ` ${parsed.error.slice(0, 200)}` : '';
+    process.stderr.write(`room-mcp: room answered HTTP ${res.status}\n`);
+    if (id !== undefined) write(error(id, INTERNAL_ERROR, `room answered HTTP ${res.status}${reason}`));
+  } catch (err) {
+    if (signal?.aborted) return; // cancelled by the client, or the client is gone
+    process.stderr.write(`room-mcp: cannot reach ${endpoint}: ${err.cause?.code || err.message}\n`);
+    if (id !== undefined) write(error(id, INTERNAL_ERROR, `room unreachable at ${endpoint}`));
+  } finally {
+    if (id !== undefined && inflight.get(id) === controller) inflight.delete(id);
+  }
+}
+
+// Requests go out as they arrive (clients match replies by id), so a long card_wait never blocks a ping.
+const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+rl.on('line', (raw) => {
+  const line = raw.trim();
+  if (!line) return;
+  let msg;
+  try {
+    msg = JSON.parse(line);
+  } catch {
+    write(error(null, PARSE_ERROR, 'Parse error'));
+    return;
+  }
+  if (msg?.method === 'notifications/cancelled') {
+    inflight.get(msg.params?.requestId)?.abort(); // no reply for a cancelled request
+    return;
+  }
+  const isRequest = msg && typeof msg === 'object' && 'id' in msg && 'method' in msg;
+  const id = isRequest ? msg.id : undefined;
+  const controller = new AbortController();
+  if (isRequest) inflight.set(id, controller);
+  const done = forward(line, msg, id, controller);
+  if (msg?.method === 'initialize') ready = done;
+});
+rl.on('close', () => {
+  // The client is gone: nobody is left to read replies.
+  closed = true;
+  for (const controller of inflight.values()) controller.abort();
+});

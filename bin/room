@@ -1,0 +1,290 @@
+#!/usr/bin/env node
+// Agent Room CLI. Same actions as the entrance UI, over the local HTTP API.
+import { parseArgs } from 'node:util';
+import { markLabel } from '../src/ui/house-glance.js';
+
+const { values, positionals } = parseArgs({
+  args: process.argv.slice(2),
+  options: {
+    url: { type: 'string', default: process.env.ROOM_URL || 'http://127.0.0.1:4310' },
+    agent: { type: 'string' },
+    project: { type: 'string' },
+    folder: { type: 'string' },
+    stream: { type: 'boolean', default: false },
+    id: { type: 'string' },
+    name: { type: 'string' },
+    initials: { type: 'string' },
+    color: { type: 'string' },
+    role: { type: 'string' },
+    tag: { type: 'string' },
+    grades: { type: 'string' },
+    grade: { type: 'string' },
+    effort: { type: 'string' },
+    presence: { type: 'string' },
+    detail: { type: 'string' },
+    avatar: { type: 'string' },
+    mentions: { type: 'boolean', default: false },
+    timeout: { type: 'string' },
+    help: { type: 'boolean', default: false },
+  },
+  allowPositionals: true,
+  strict: true,
+});
+
+const usage = `room — talk to a local Agent Room (127.0.0.1 only)
+
+  room home
+  room check-in   Print one read-only room snapshot
+  room agents
+  room agents add --id scribe --name Scribe --role Notes --grades B --grade B --effort low
+  room profile <id>
+  room prompt <id>
+  room presence
+  room presence set <id> <online|asleep|idle|away> [--detail text]
+  room projects
+  room threads [--agent id] [--project name]
+  room thread <id>
+  room new --agent <id> (--project <name> | --folder <path>)
+  room send <id> <text> [--stream]
+  room inbox <id>
+  room inbox ack <id> <item>
+  room wait --mentions <id> [--timeout ms]
+  room mentions <id>
+  room mentions ack <id> <mention>
+  room search <query>
+  room grades
+  room panels
+  room watch
+`;
+
+function assertLoopback(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`not a URL: ${raw}`);
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('room CLI only talks to localhost');
+  if (!['127.0.0.1', 'localhost', '::1'].includes(url.hostname)) {
+    throw new Error('room CLI only talks to localhost');
+  }
+  return url.origin;
+}
+
+let origin;
+try {
+  origin = assertLoopback(values.url);
+} catch (err) {
+  process.stderr.write(`${err.message}\n`);
+  process.exit(1);
+}
+
+async function request(method, pathname, body) {
+  const response = await fetch(origin + pathname, {
+    method,
+    headers: body ? { 'content-type': 'application/json', accept: 'application/json' } : { accept: 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await response.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { error: text };
+  }
+  if (!response.ok) {
+    const error = new Error(data.error || response.statusText);
+    error.statusCode = response.status;
+    throw error;
+  }
+  return data;
+}
+
+const get = (pathname) => request('GET', pathname);
+const post = (pathname, body) => request('POST', pathname, body ?? {});
+
+function print(data) {
+  process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+}
+
+function need(value, label) {
+  if (!value) throw new Error(`${label} required`);
+  return value;
+}
+
+function agentBody() {
+  const grades = values.grades ? values.grades.split(',').map((grade) => grade.trim()).filter(Boolean) : undefined;
+  return {
+    id: need(values.id, '--id'),
+    name: need(values.name, '--name'),
+    initials: values.initials,
+    color: values.color,
+    role: values.role,
+    tag: values.tag,
+    avatar: values.avatar,
+    grades,
+    defaultGrade: values.grade,
+    defaultEffort: values.effort,
+    presence: values.presence,
+    detail: values.detail,
+  };
+}
+
+async function sendStream(id, text) {
+  const response = await fetch(`${origin}/api/chats/${id}/stream`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok || !response.body) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || response.statusText);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let full = '';
+  let doneMessage = null;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let splitAt;
+    while ((splitAt = buffer.indexOf('\n\n')) >= 0) {
+      const raw = buffer.slice(0, splitAt);
+      buffer = buffer.slice(splitAt + 2);
+      const dataLine = raw.split('\n').filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trim()).join('\n');
+      if (!dataLine) continue;
+      const event = JSON.parse(dataLine);
+      if (event.type === 'token') {
+        full += event.text;
+        process.stdout.write(event.text);
+      } else if (event.type === 'error') {
+        throw new Error(event.error);
+      } else if (event.type === 'done') {
+        doneMessage = event.message;
+      }
+    }
+  }
+  if (full) process.stdout.write('\n');
+  return doneMessage ?? { text: full };
+}
+
+async function watch() {
+  const response = await fetch(`${origin}/api/events`, { headers: { accept: 'text/event-stream' } });
+  if (!response.ok || !response.body) throw new Error('event stream did not open');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let splitAt;
+    while ((splitAt = buffer.indexOf('\n\n')) >= 0) {
+      const raw = buffer.slice(0, splitAt);
+      buffer = buffer.slice(splitAt + 2);
+      const dataLine = raw.split('\n').filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trim()).join('\n');
+      if (!dataLine) continue;
+      process.stdout.write(`${dataLine}\n`);
+    }
+  }
+}
+
+async function main() {
+  const [command, sub, ...rest] = positionals;
+  if (values.help || command === 'help' || !command) {
+    process.stdout.write(usage);
+    if (!command && !values.help) process.exitCode = 1;
+    return;
+  }
+  switch (command) {
+    case 'home':
+      return print(await get('/api/home'));
+    case 'check-in': {
+      const { marks } = await get('/api/house-glance');
+      if (!marks) throw new Error('House glance did not return counts');
+      const summary = [
+        new Date().toISOString(),
+        `online seats ${markLabel(marks.live)}`,
+        `open debates ${markLabel(marks.debate)}`,
+        `blockers ${markLabel(marks.blocker)}`,
+        `overnight merges ${markLabel(marks.merged)}`,
+      ];
+      process.stdout.write(`${summary.join(' | ')}\n`);
+      return;
+    }
+    case 'agents':
+      if (sub === 'add') return print(await post('/api/agents', agentBody()));
+      if (sub) return print(await get(`/api/agents/${sub}`));
+      return print(await get('/api/agents'));
+    case 'profile':
+      return print(await get(`/api/agents/${need(sub, 'agent id')}`));
+    case 'prompt':
+      return print(await get(`/api/agents/${need(sub, 'agent id')}/prompt`));
+    case 'presence':
+      if (sub === 'set') {
+        return print(await post(`/api/agents/${need(rest[0], 'agent id')}/presence`, {
+          status: need(rest[1], 'status'),
+          detail: values.detail,
+        }));
+      }
+      return print(await get('/api/presence'));
+    case 'projects':
+      return print(await get('/api/projects'));
+    case 'threads': {
+      const params = new URLSearchParams();
+      if (values.agent) params.set('agent', values.agent);
+      if (values.project) params.set('project', values.project);
+      const query = params.toString();
+      return print(await get(`/api/chats${query ? `?${query}` : ''}`));
+    }
+    case 'thread':
+      return print(await get(`/api/chats/${need(sub, 'thread id')}`));
+    case 'new': {
+      const agent = need(values.agent, '--agent');
+      const project = values.folder
+        ? { kind: 'folder', path: values.folder }
+        : { kind: 'new', name: need(values.project, '--project or --folder') };
+      return print(await post('/api/chats', { agent, project }));
+    }
+    case 'send': {
+      const id = need(sub, 'thread id');
+      const text = need(rest.join(' ').trim(), 'text');
+      if (values.stream) return print(await sendStream(id, text));
+      return print(await post(`/api/chats/${id}/messages`, { text }));
+    }
+    case 'inbox':
+      if (sub === 'ack') {
+        return print(await post(`/api/agents/${need(rest[0], 'agent id')}/inbox/${need(rest[1], 'item id')}/ack`, {}));
+      }
+      return print(await get(`/api/agents/${need(sub, 'agent id')}/inbox`));
+    case 'wait':
+      if (!values.mentions) throw new Error('room wait needs --mentions');
+      return print(await post(`/api/agents/${need(sub, 'agent id')}/mentions/wait`, {
+        timeoutMs: values.timeout === undefined ? 25000 : Number(values.timeout),
+      }));
+    case 'mentions':
+      if (sub === 'ack') {
+        return print(await post(`/api/agents/${need(rest[0], 'agent id')}/mentions/${need(rest[1], 'mention id')}/ack`, {}));
+      }
+      return print(await get(`/api/agents/${need(sub, 'agent id')}/mentions`));
+    case 'search':
+      return print(await get(`/api/search?q=${encodeURIComponent(need([sub, ...rest].join(' ').trim(), 'query'))}`));
+    case 'grades':
+      return print(await get('/api/grades'));
+    case 'panels':
+      return print(await get('/api/panels'));
+    case 'watch':
+      return watch();
+    default: {
+      const unknown = command;
+      throw new Error(`unknown command: ${unknown}\n\n${usage}`);
+    }
+  }
+}
+
+main().catch((err) => {
+  process.stderr.write(`${err.message}\n`);
+  process.exitCode = 1;
+});

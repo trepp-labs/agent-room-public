@@ -1,0 +1,37 @@
+/* A thin ring on the seat that just joined. It fades in over a second and stays. */
+
+.circle-seat[data-ring="in"],
+.circle-seat[data-ring="held"] {
+  position: relative;
+}
+
+.circle-seat[data-ring="in"]::before,
+.circle-seat[data-ring="held"]::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--agent, var(--line));
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 1;
+}
+
+.circle-seat[data-ring="in"]::before {
+  animation-name: circle-ring-in;
+  animation-duration: var(--ring-ms, 1s);
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+
+@keyframes circle-ring-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle-seat[data-ring="in"]::before {
+    animation: none;
+    opacity: 1;
+  }
+}

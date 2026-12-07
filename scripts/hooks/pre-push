@@ -1,0 +1,35 @@
+#!/bin/sh
+# Reject a push that would send any Co-authored-by trailer.
+# Reads the ref lines git sends on stdin and checks each pushed range.
+# Install with: git config core.hooksPath scripts/hooks
+# Warning: that setting replaces every hook in .git/hooks and also
+# overrides a global core.hooksPath, so only the hooks in this folder will run.
+# A delete or an up-to-date push (empty stdin) exits 0. A new branch, whose
+# remote sha is all zeros, is checked with rev-list <local> --not --remotes.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+if [ -f "$here/../check-trailers.mjs" ]; then
+  script="$here/../check-trailers.mjs"
+else
+  root=$(git rev-parse --show-toplevel) || exit 1
+  script="$root/scripts/check-trailers.mjs"
+fi
+remote=${1:-origin}
+status=0
+zeros=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha
+do
+  # Only a delete uses an all-zero local sha. A real sha may start with 0.
+  if [ -z "$local_sha" ] || [ "$local_sha" = "$zeros" ]; then
+    continue
+  fi
+  if [ -z "$remote_sha" ] || [ "$remote_sha" = "$zeros" ]; then
+    if ! node "$script" --hook --remote "$remote" --sha "$local_sha"
+    then
+      status=1
+    fi
+  elif ! node "$script" --event push --before "$remote_sha" --sha "$local_sha"
+  then
+    status=1
+  fi
+done
+exit "$status"

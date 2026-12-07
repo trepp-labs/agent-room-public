@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate</title>
+<style>
+  :root { --bg:#0d0d0f; --panel:#151518; --line:#26262b; --text:#e8e6e3; --dim:#8b8a90; --accent:#b3202e;
+    --focus:#ff6674; --gold:#e2b34d; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
+  header, main { padding:20px 24px; }
+  header { border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
+  h1 { font-size:18px; margin:0; }
+  h2 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin:0 0 8px; }
+  a { color:var(--focus); }
+  main { display:grid; gap:18px; max-width:880px; }
+  main > section { min-width:0; }
+  .lead, .dim, .empty { color:var(--dim); }
+  .err { color:#f87171; min-height:1.2em; margin:0; }
+  section { border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--panel); }
+  #hearth-paper-placeholder { border-style:dashed; }
+  #hearth-paper-placeholder dl { margin:8px 0 0; }
+  #hearth-paper-placeholder dt { color:var(--dim); font-size:12px; }
+  #hearth-paper-placeholder dd { margin:0 0 6px; }
+  .strip { border-color:#6a5424; background:#1c1812; }
+  .strip h2 { color:var(--gold); }
+  .line { display:flex; gap:10px; align-items:flex-start; padding:8px 0; min-width:0; }
+  .line, #hearth-paper-placeholder dd { overflow-wrap:anywhere; word-break:normal; }
+  .line + .line { border-top:1px solid var(--line); }
+  .body { flex:1; min-width:0; }
+  .who { margin:0; font-size:12px; color:var(--dim); }
+  .words { margin:2px 0 0; }
+  .struck > .body > .words { text-decoration:line-through; text-decoration-thickness:1px; }
+  .beside { margin-top:8px; padding-left:10px; border-left:2px solid var(--gold); }
+  .beside .words { text-decoration:none; }
+  .badge { flex:none; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:11px; font-weight:700; }
+  form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+  label { color:var(--dim); font-size:13px; }
+  input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:16rem; flex:1; }
+  button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Slate</h1>
+  <a href="/?entry=room">Back to Room</a>
+</header>
+<main>
+  <p class="lead">Repository seed entries can appear in prompt previews and MCP reads. Local edits are unverified and stay here. A correction keeps the old line. Nothing here posts, wakes, or approves.</p>
+  <p class="err" id="err" role="alert"><!--ERROR--></p>
+  <!--PAPER-->
+  <!--SHELVES-->
+</main>
+<script>
+  for (const form of document.forms) {
+    const field = form.elements.namedItem('text');
+    const submit = form.querySelector('button[type="submit"]');
+    const error = document.createElement('p');
+    error.className = 'err';
+    error.setAttribute('role', 'alert');
+    form.after(error);
+    form.querySelector('[data-use-claim]')?.addEventListener('click', () => {
+      if (!field.value) field.value = form.closest('.line').querySelector('.words').textContent;
+      field.focus();
+    });
+    function showError(message) {
+      error.textContent = message;
+      submit.disabled = false;
+      field?.focus();
+    }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const data = new FormData(form);
+      const body = {};
+      if (field) body.text = data.get('text');
+      if (data.get('strikes')) body.strikes = data.get('strikes');
+      submit.disabled = true;
+      error.textContent = '';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          showError(payload.error || 'Could not save that line.');
+          return;
+        }
+        location.reload();
+      } catch {
+        showError('Could not confirm the save. Your draft is still here.');
+      }
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* Window light follows the house hour. This file does not move a chair. */
+
+:root[data-house="morning"] {
+  --window-light: bright;
+  --window-level: 0.92;
+  --window-cast: 244, 241, 234;
+}
+
+:root[data-house="afternoon"] {
+  --window-light: warm;
+  --window-level: 0.68;
+  --window-cast: 226, 179, 77;
+}
+
+:root[data-house="evening"] {
+  --window-light: dim;
+  --window-level: 0.34;
+  --window-cast: 196, 122, 58;
+}
+
+:root[data-house="night"] {
+  --window-light: low;
+  --window-level: 0.14;
+  --window-cast: 127, 140, 179;
+}
+
+:root[data-house] .tableau-window {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--window-cast), var(--window-level)),
+    rgba(var(--window-cast), calc(var(--window-level) * 0.42))
+  );
+  box-shadow:
+    inset 0 0 0 9px #2c261f,
+    0 28px 48px rgba(var(--window-cast), calc(var(--window-level) * 0.35));
+}

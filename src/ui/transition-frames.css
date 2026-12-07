@@ -1,0 +1,45 @@
+/* Hash move and artifact open. Stops match transition-frames.js. Timing stays linear. */
+
+html.is-hash-move:not(.is-doorway):not(.is-held) .stage .view:not([hidden]),
+html.is-hash-move:not(.is-doorway).is-held .stage .view:not([hidden]):not(#view-home) {
+  animation: hash-move 780ms linear both;
+}
+
+@keyframes hash-move {
+  0% { opacity: 0; transform: translateY(12px); }
+  10% { opacity: 0.27; transform: translateY(8.75px); }
+  20% { opacity: 0.49; transform: translateY(6.14px); }
+  35% { opacity: 0.73; transform: translateY(3.3px); }
+  50% { opacity: 0.88; transform: translateY(1.5px); }
+  65% { opacity: 0.96; transform: translateY(0.51px); }
+  80% { opacity: 0.99; transform: translateY(0.1px); }
+  90% { opacity: 1; transform: translateY(0.01px); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+
+html.is-doorway[data-door="artifact"]:not(.is-held) .stage .view:not([hidden]),
+html.is-doorway[data-door="artifact"].is-held .stage .view:not([hidden]):not(#view-home) {
+  animation: artifact-open 780ms linear both;
+}
+
+@keyframes artifact-open {
+  0% { opacity: 0; transform: translateY(16px) scale(0.94); }
+  10% { opacity: 0; transform: translateY(15.94px) scale(0.94); }
+  20% { opacity: 0.03; transform: translateY(15.49px) scale(0.94); }
+  35% { opacity: 0.17; transform: translateY(13.26px) scale(0.95); }
+  50% { opacity: 0.5; transform: translateY(8px) scale(0.97); }
+  65% { opacity: 0.83; transform: translateY(2.74px) scale(0.99); }
+  80% { opacity: 0.97; transform: translateY(0.51px) scale(1); }
+  90% { opacity: 1; transform: translateY(0.06px) scale(1); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-hash-move:not(.is-doorway):not(.is-held) .stage .view:not([hidden]),
+  html.is-hash-move:not(.is-doorway).is-held .stage .view:not([hidden]):not(#view-home),
+  html.is-doorway[data-door="artifact"]:not(.is-held) .stage .view:not([hidden]),
+  html.is-doorway[data-door="artifact"].is-held .stage .view:not([hidden]):not(#view-home) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

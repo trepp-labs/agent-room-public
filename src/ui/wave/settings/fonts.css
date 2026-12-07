@@ -1,0 +1,37 @@
+/* Type tokens: the single source for the room's fonts. Settings overrides them inline on <html>
+   only when a choice differs from these defaults.
+   OpenMono Kinky (SIL OFL 1.1) comes from the copy installed on this Mac through local() and is
+   never downloaded. Every weight the room uses is named, so bold is the real bold face rather
+   than a synthesized one, and the condensed faces let the dense header row fit. */
+@font-face { font-family: "OpenMono Kinky"; font-weight: 400; src: local("OpenMono Kinky Regular"), local("OpenMonoKinky-Regular"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 500; src: local("OpenMono Kinky Medium"), local("OpenMonoKinky-Medium"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 600; src: local("OpenMono Kinky SemiBold"), local("OpenMonoKinky-SemiBold"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 700; src: local("OpenMono Kinky Bold"), local("OpenMonoKinky-Bold"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 800; src: local("OpenMono Kinky ExtraBold"), local("OpenMonoKinky-ExtraBold"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 400; font-style: italic; src: local("OpenMono Kinky Italic"), local("OpenMonoKinky-Italic"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 700; font-style: italic; src: local("OpenMono Kinky Bold Italic"), local("OpenMonoKinky-BoldItalic"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 400; font-stretch: 75%; src: local("OpenMono Kinky Condensed"), local("OpenMonoKinky-Condensed"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 500; font-stretch: 75%; src: local("OpenMono Kinky Condensed Medium"), local("OpenMonoKinky-CondensedMedium"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 600; font-stretch: 75%; src: local("OpenMono Kinky Condensed SemiBold"), local("OpenMonoKinky-CondensedSemiBold"); }
+@font-face { font-family: "OpenMono Kinky"; font-weight: 700; font-stretch: 75%; src: local("OpenMono Kinky Condensed Bold"), local("OpenMonoKinky-CondensedBold"); }
+
+:root {
+  /* Same string as DEFAULT_UI_FONT in index.js; a test keeps them equal. */
+  --ar-font-ui: "OpenMono Kinky", "OpenMono Nerd", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --ar-font-mono: "OpenMono Kinky", "OpenMono Nerd", ui-monospace, "SF Mono", Menlo, monospace;
+  --ar-font-size-base: 13.5px;
+  font-family: var(--ar-font-ui);
+  font-size: var(--ar-font-size-base);
+}
+
+/* The conversation and the ACP code blocks set their own families and sizes; follow the tokens. */
+:root #view-thread { font-family: var(--ar-font-ui); }
+:root #view-thread :is(#log, #text, .composer-hint) { font-size: calc(var(--ar-font-size-base) + .5px); }
+:root :is(code, pre, kbd, samp, .acp-diff-body, .acp-tool-body > .acp-text, .acp-term-out, .acp-choice-scope) { font-family: var(--ar-font-mono); }
+/* Chat snippets and literals keep their own size and ligature settings; only the family follows. */
+:root #view-thread #log .msg :is(.message-snippet, .message-literal) { font-family: var(--ar-font-mono); }
+
+/* The header row is the densest line in the room: OpenMono's condensed faces keep every
+   chip on one line and the search placeholder whole at 1280. Other fonts ignore the stretch. */
+.room-header .top { font-stretch: condensed; gap: 8px; }
+@media (min-width: 721px) { .room-header .search { min-width: 256px; } }

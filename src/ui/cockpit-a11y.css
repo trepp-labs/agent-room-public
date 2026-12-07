@@ -1,0 +1,145 @@
+/* Cockpit accessibility and widget states. Loaded after every other stylesheet.
+   New rules only: the color pass owns app.css and lane*.css. Colors come from tokens, hex only as fallbacks. */
+
+/* One visible focus ring for everything reachable by Tab, including the palette input
+   (lane4 turns its outline off) and the Now strip and chip links. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible,
+.palette-input:focus-visible {
+  outline: 2px solid var(--focus, var(--accent, #ff6674));
+  outline-offset: 2px;
+}
+.palette-input:focus-visible { outline-offset: -2px; }
+
+/* Widget status line, written by widget-state.js. The age <time> is muted. */
+.widget-status[hidden] { display: none; }
+.widget-status time { margin-left: 4px; color: var(--text-muted, #9b99a3); }
+.widget-status time:empty { display: none; }
+.lane5-asks-health > .widget-status { align-self: center; font-size: 11px; }
+
+[aria-busy="true"] > .widget-status { color: var(--text-muted, #9b99a3); }
+[data-state="stale"] > .widget-status { color: var(--sev-stale, #e2b34d); }
+[data-state="error"] > .widget-status { color: var(--sev-down, #f87171); }
+
+/* Old or missing data reads as such, never as a confident all-clear. Grey it, don't fade it:
+   opacity took 11px muted text under 4.5:1 in every house phase (docs/audits/a11y-2026-12-04.md). */
+[data-state="stale"] > :not(.widget-status, header, h2, h3) { filter: grayscale(.6); }
+
+/* Text contrast per house phase (WCAG 1.4.3, 4.5:1 for small text). --faint carries text, so it
+   lifts on the dark phases; morning and afternoon set their own --faint in app.css and keep it.
+   The lit phases get lighter red, gold and green: #ff6674 is 2.8:1, #e2b34d is 4.02:1, and
+   #3dbe86 is 3.32:1 on the morning panel. Rails and edges use the same tokens; the lifted
+   morning values stay in hue. Afternoon only needed a lighter red. */
+:root { --faint: #8f8d98; }
+:root[data-house="morning"] {
+  --red-2: #ffb8be;
+  --sev-stale: #c8d0dc;
+  --sev-needs-you: #f2d48f;
+  --sev-ok: #7fe0b3;
+  --gold: #e8c36a;
+  --green: #70dbab;
+}
+:root[data-house="afternoon"] { --red-2: #ff8a95; }
+
+/* Daytime roster and Home (Dec 4 UI QA bug 10, measured in docs/screenshots/c2-f2/).
+   A seat's side, tell and fight lines and its voice name (roster, glance and house chips) are
+   written in its own color, which fell to 2.5:1 at 9:00 and 3.6:1 at 14:00. In the lit hours
+   the text keeps its seat's hue, mixed toward --text by --seat-mix; evening and night stay at 100%
+   (the seat color itself). The values hold on the row's hover ground too (--text at 8%), where
+   evening's blue seat was 4.2:1, so evening lifts on hover only. */
+:root[data-house="morning"] { --seat-mix: 35%; }
+:root[data-house="afternoon"] { --seat-mix: 60%; }
+:root[data-house="evening"] .agent-row:hover { --seat-mix: 90%; }
+.agent-row .tell,
+.agent-row .seat-side,
+.agent-row .seat-fight,
+.house-seat[data-voice]::after,
+.agent-row[data-voice]::after,
+.glance-seat[data-voice]::after { color: color-mix(in srgb, var(--agent, var(--dim)) var(--seat-mix, 100%), var(--text)); }
+/* The seat badge on the profile card (--card) is seat-colored text too. Measured: every seat fails at
+   9:00 (2.29:1 Architect to 4.02:1 TOP DAWG); at 14:00 Claude Hub 3.94, Architect 3.26, Scout 3.62 and
+   Floor Steward 4.22 fail while the other three pass; at 17:30 only Architect fails (4.49:1). Only
+   the failing seats mix toward --text, picked by the seat color app.js paints inline. Thread message
+   badges sit on #view-thread's own #0c0c0e ground and pass at every hour, so they keep the seat color. */
+#profile-presence > .badge { color: color-mix(in srgb, var(--agent, var(--dim)) var(--badge-mix, 100%), var(--text)); }
+:root[data-house="morning"] #profile-presence > .badge { --badge-mix: 35%; }
+:root[data-house="afternoon"] #profile-presence > .badge:is([style*="--agent: #d08a4c"], [style*="--agent: #6e8eae"], [style*="--agent: #e06ca0"], [style*="--agent: #c084fc"]) { --badge-mix: 60%; }
+:root[data-house="evening"] #profile-presence > .badge:is([style*="--agent: #6e8eae"]) { --badge-mix: 95%; }
+/* .agent-row span is a flex column with min-width 0, which squeezed a small seat's .mini circle to
+   about 6px and spilled its initials onto the sidebar (1.1-2.6:1 at every hour). Keep the circle. */
+.agent-row .mini { flex: none; }
+/* Home's sections below the Shelf have no ground of their own, so the lit hours' animated wash
+   (.stage::after) sat right under their text: the Steer hint fell to 2.1:1 and "Sun" to 2.0:1 at 9:00.
+   In the lit hours Home keeps the room's own ground and lets 15% of the light through. */
+:root:is([data-house="morning"], [data-house="afternoon"]) #view-home { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+/* Small text that still sat on extra light: the lit room's kicker over its gold top (4.41:1 at 9:00),
+   an acked Flow row under the wash's spill into the rail (4.37:1 at 9:00), and the gold "Lit" badge
+   on that gold top (4.30:1 at 14:00, 3.5:1 by the tokens at 9:00), which keeps a gold tint. */
+:root[data-house="morning"] .house-room[data-lit="true"] .kicker,
+:root[data-house="morning"] .mcp-flow-row.acked .mcp-state { color: var(--text); }
+:root:is([data-house="morning"], [data-house="afternoon"]) .house-room[data-lit="true"] .house-lit { color: color-mix(in srgb, var(--gold) 30%, var(--text)); }
+
+/* Target size (WCAG 2.5.8): the ⌘K trigger was 25×18px. */
+.search kbd { min-height: 24px; min-width: 24px; display: inline-flex; align-items: center; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fade-banner { animation: none !important; opacity: 1 !important; }
+}
+
+/* Keep the room h1.sr out of flow. .stage > * would otherwise set position:relative and give the heading a layout box. */
+.stage > .sr { position: absolute; margin: 0; }
+
+/* ---- C3-D11 keyboard walk: Tab through Home, a thread, the steer desk and the inbox ----
+   Measured by scripts/keyboard-walk.mjs on painted pixels at 9:00, 14:00, 17:30 and 22:00, 1280x900 and
+   390x844 (docs/screenshots/c3-d11/). The room ring above stays: 2px --focus, 2px out, 3:1 or more on every
+   ground it met. These rules only reach the places the walk found it missing or the target too small. */
+
+/* The entrance's Enter control is the whole scene, so its ring sits on the "ENTER the chat" cue.
+   tableau.css swaps the cue's outline for a lighter underline (3.3:1 on 50px); the ring replaces it.
+   #tableau outranks tableau.css's own #tableau-enter:focus-visible .tableau-cue, which loads later. */
+#tableau #tableau-enter:focus-visible .tableau-cue {
+  outline: 2px solid var(--focus, #ff6674);
+  outline-offset: 6px;
+}
+
+/* A held thread or seat page covers the house (stay.css: a desktop stage under 960px; mobile.css: the
+   whole phone screen, header and rail too), yet Tab walked every control under it: 52 hidden stops at
+   1280x900 and 63 at 390x844. interactivity: inert takes them out of Tab order and the accessibility tree
+   and leaves them painted, so the house stays rendered under the panel (test/stay.test.js). On a stage of
+   960px or more the house sits beside the panel and stays usable. */
+@media (min-width: 721px) {
+  @container stage (max-width: 959.98px) {
+    html.is-held .stage:has(> #view-thread:not([hidden]), > #view-agent:not([hidden])) > #view-home { interactivity: inert; }
+  }
+}
+@media (max-width: 720px) {
+  html.is-held body:has(#view-thread:not([hidden]), #view-agent:not([hidden])) > :is(.room-header, .rail),
+  html.is-held .stage:has(> #view-thread:not([hidden]), > #view-agent:not([hidden])) > #view-home { interactivity: inert; }
+}
+
+/* Targets at least 24x24px (WCAG 2.5.8) at every width; mobile.css already does this at 720px and below.
+   Zero specificity, so a control's own sizing wins wherever it already passes. */
+:where(.top .brand, .now-strip a, .f3-btn, #shelf-add > summary, label.switch) { min-height: 24px; }
+:where(#shelf-add > summary) { align-content: center; }
+:where(.live-status-awareness nav a, a.mcp-state) { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* Reduced motion: the door leaves (doorway.css) jump to their last frame, rotated 88deg in perspective, and
+   sit over the room's edges for the 780ms the door stays up. At 1280x900 they hid the focused rail
+   Board link while a thread opened. The leaves are decoration (aria-hidden), so they stay out. */
+@media (prefers-reduced-motion: reduce) {
+  .doorway { display: none; }
+}
+
+/* Forced colors drop box-shadow and paint outlines in system colors. Every focus stop keeps a solid
+   outline there, including the ones whose own styles turn it off (the palette input, the entrance). */
+@media (forced-colors: active) {
+  :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+  #tableau #tableau-enter:focus-visible .tableau-cue { outline-color: Highlight; }
+}

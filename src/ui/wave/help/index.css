@@ -1,0 +1,342 @@
+/* Wave help corner. Its own opaque gunmetal surface, so contrast holds at every house hour: the room's
+   --panel/--text/--dim change with :root[data-house], these do not. Values are the room's night palette.
+   On --wh-bg #141418: text 16.3:1, dim 10.9:1, accent 8.2:1; control edges (--wh-edge) 5.4:1 (4.9:1 on raised).
+   Surfaces that float over the house (button, dialog, tour card) take the light --wh-dim edge: 4.6:1 even on the
+   morning room, where the dark fill alone is 1.8:1. One warm accent (--wh-accent) on every surface.
+   The theme lane may override these tokens; keep text >= 4.5:1 and edges, rings and icons >= 3:1. */
+@font-face {
+  /* Never bundled: the face is used only when installed. */
+  font-family: "Wave Help Mono";
+  src: local("OpenMono Kinky"), local("OpenMono-Kinky"), local("Open Mono Kinkie");
+}
+@font-face {
+  font-family: "Wave Help Icons";
+  src: local("OpenMono Nerd Font"), local("OpenMono Nerd Font Mono"), local("OpenMono Nerd");
+}
+.wave-help-btn,
+.wave-help-panel,
+.wave-tour,
+.wave-help-ring {
+  --wh-bg: #141418;
+  --wh-raised: #1d1d23;
+  --wh-line: #3a3a44; /* dividers only, never a control's edge */
+  --wh-edge: #8b8996;
+  --wh-text: #f4f1ea;
+  --wh-dim: #c8c6d0;
+  --wh-accent: #ff8a95;
+  --wh-primary-bg: #f4f1ea;
+  --wh-primary-text: #141418;
+  --wh-radius: 10px;
+  --wh-ease: var(--ease-out, ease-out);
+  --wh-fast: var(--dur-fast, 180ms);
+  --wh-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --wh-display: "Wave Help Mono", var(--wh-sans);
+  --wh-mono: "Wave Help Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- Corner button. JS sets left/top after measuring; it never sits on #composer or #send. ---- */
+.wave-help-btn {
+  position: fixed;
+  z-index: var(--wave-z-help, 60);
+  right: auto;
+  bottom: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--wh-dim);
+  border-radius: 22px;
+  background: var(--wh-bg);
+  color: var(--wh-text);
+  font: 600 14px/1 var(--wh-display);
+  letter-spacing: .01em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+}
+.wave-help-btn:hover { border-color: var(--wh-text); }
+/* The ring sits on the house, so a dark halo fills the gap: the accent always meets #141418 (8.2:1). */
+.wave-help-btn:focus-visible { outline: 2px solid var(--wh-accent); outline-offset: 2px; box-shadow: 0 0 0 2px var(--wh-bg), 0 6px 18px rgb(0 0 0 / .35); }
+.wave-help-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--wh-edge);
+  background: var(--wh-raised);
+  font-family: "Wave Help Icons", var(--wh-display);
+  font-weight: 700;
+}
+html.tableau-open .wave-help-btn { visibility: hidden; }
+
+/* ---- Help dialog ---- */
+.wave-help-panel {
+  position: fixed;
+  inset: auto 16px 76px auto;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 96px); /* the whole panel fits a normal window; it scrolls only when short */
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Focus scrolled into view lands below the sticky header, never under it. */
+  scroll-padding: 72px 0 12px;
+  border: 1px solid var(--wh-dim);
+  border-radius: var(--wh-radius);
+  background: var(--wh-bg);
+  color: var(--wh-text);
+  font: 400 14px/1.45 var(--wh-sans);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .5);
+}
+.wave-help-panel[data-placement="top-right"] { inset: 72px 16px auto auto; }
+/* No dimming in place mode, so nameplates keep their contrast; work mode may dim behind the dialog. */
+.wave-help-panel::backdrop { background: transparent; }
+:root[data-room-mode="work"] .wave-help-panel::backdrop { background: rgb(0 0 0 / .35); }
+.wave-help-panel[open] { animation: wave-help-in var(--wh-fast) var(--wh-ease); }
+@keyframes wave-help-in { from { opacity: 0; transform: translateY(6px); } }
+
+.wave-help-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--wh-line);
+  background: var(--wh-bg);
+}
+.wave-help-head h2 { margin: 0; font-family: var(--wh-display); font-size: 15px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--wh-text); }
+.wave-help-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -4px -6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wh-text);
+  font-family: "Wave Help Icons", var(--wh-sans);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wave-help-close:hover { background: var(--wh-raised); }
+
+.wave-help-section { padding: 14px 16px; border-bottom: 1px solid var(--wh-line); }
+.wave-help-section h3 {
+  margin: 0;
+  font-family: var(--wh-display);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--wh-dim);
+}
+.wave-help-section h3:focus { outline: none; }
+.wave-help-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.wave-help-count { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--wh-dim); }
+.wave-help-move-title { margin: 0 0 4px; font-size: 16px; font-weight: 650; color: var(--wh-text); overflow-wrap: anywhere; }
+.wave-help-move-why { margin: 0 0 12px; color: var(--wh-dim); overflow-wrap: anywhere; }
+.wave-help-quiet { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--wh-text); }
+.wave-help-loading { margin: 0; color: var(--wh-dim); }
+.wave-help-notes { margin: 8px 0 0; font-size: 12px; color: var(--wh-dim); }
+.wave-help-notes:empty { display: none; }
+.wave-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.wave-help-primary,
+.wave-help-quiet-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font: 600 14px/1 var(--wh-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wave-help-primary { border: 1px solid var(--wh-primary-bg); background: var(--wh-primary-bg); color: var(--wh-primary-text); }
+.wave-help-primary:hover { background: #ffffff; }
+.wave-help-quiet-btn { border: 1px solid var(--wh-edge); background: var(--wh-raised); color: var(--wh-text); }
+.wave-help-quiet-btn:hover { border-color: var(--wh-dim); }
+.wave-help-panel :focus-visible,
+.wave-tour :focus-visible { outline: 2px solid var(--wh-accent); outline-offset: 2px; }
+
+/* ---- Map ---- */
+.wave-help-map-diagram {
+  position: relative;
+  height: 148px;
+  margin: 10px 0 12px;
+  border: 1px solid var(--wh-edge);
+  border-radius: 8px;
+  background: var(--wh-raised);
+  overflow: hidden;
+}
+.wave-help-map-box {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid var(--wh-dim);
+  border-radius: 4px;
+  background: var(--wh-bg);
+  color: var(--wh-text);
+  font-size: 11px;
+  line-height: 1.2;
+  overflow: hidden;
+  cursor: pointer;
+}
+.wave-help-map-box:hover { border-color: var(--wh-accent); }
+.wave-help-map-key { flex: none; font-weight: 700; color: var(--wh-accent); }
+.wave-help-map-name { min-width: 0; overflow: hidden; white-space: nowrap; } /* fitLabels() hides a name that does not fit */
+
+.wave-help-map-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.wave-help-zone {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wh-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wave-help-zone:hover { background: var(--wh-raised); }
+.wave-help-zone kbd { grid-row: 1 / span 2; align-self: center; }
+.wave-help-zone-name { font-weight: 600; }
+.wave-help-zone-why { font-size: 12px; color: var(--wh-dim); }
+
+.wave-help-panel kbd,
+.wave-tour kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--wh-edge);
+  border-radius: 5px;
+  background: var(--wh-raised);
+  color: var(--wh-text);
+  font: 600 12px/1 var(--wh-mono);
+}
+
+.wave-help-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 14px; }
+.wave-help-hints { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; font-size: 12px; color: var(--wh-dim); }
+.wave-help-hints span { display: inline-flex; align-items: center; gap: 4px; }
+
+.wave-help-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Jump ring: inert, gone in under 2 s ---- */
+.wave-help-ring {
+  position: fixed;
+  z-index: var(--wave-z-help, 70);
+  box-sizing: border-box;
+  border: 2px solid var(--wh-accent);
+  border-radius: 10px;
+  pointer-events: none;
+  transition: opacity var(--wh-fast) var(--wh-ease);
+}
+.wave-help-ring.is-leaving { opacity: 0; }
+
+/* ---- Tour: a full-viewport modal holding a spotlight and one card ---- */
+.wave-tour {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wh-text);
+  font: 400 14px/1.5 var(--wh-sans);
+  overflow: hidden;
+}
+.wave-tour::backdrop { background: transparent; }
+.wave-tour-spot {
+  position: fixed;
+  border: 2px solid var(--wh-accent);
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px rgb(255 138 149 / .25);
+  pointer-events: none;
+}
+/* Motion is opacity only: the spotlight jumps to its new box and fades in, it never animates its geometry. */
+.wave-tour-spot.is-moving { animation: wave-help-fade var(--wh-fast) var(--wh-ease); }
+@keyframes wave-help-fade { from { opacity: 0; } }
+/* Work mode only: dim around the spotlight. Place mode keeps the room undimmed (nameplate contrast). */
+:root[data-room-mode="work"] .wave-tour-spot { box-shadow: 0 0 0 200vmax rgb(0 0 0 / .55); }
+/* No target on screen: drop the spotlight (work mode keeps its scrim). */
+.wave-tour-spot[hidden] { display: block; left: 50%; top: 50%; width: 0; height: 0; border-color: transparent; }
+:root:not([data-room-mode="work"]) .wave-tour-spot[hidden] { box-shadow: none; }
+.wave-tour-card {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--wh-dim);
+  border-radius: var(--wh-radius);
+  background: var(--wh-bg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .5);
+  transform: translateX(-50%);
+}
+.wave-tour-card[data-at="top"] { top: 24px; bottom: auto; }
+.wave-tour-step { margin: 0 0 6px; font-family: var(--wh-display); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--wh-dim); }
+.wave-tour-card h2 { margin: 0 0 6px; font-family: var(--wh-display); font-size: 18px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--wh-text); }
+.wave-tour-card p#wave-tour-body { margin: 0 0 14px; color: var(--wh-dim); }
+.wave-tour-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.wave-tour-actions [data-tour="skip"] { margin-right: auto; }
+.wave-tour[open] .wave-tour-card { animation: wave-help-in var(--wh-fast) var(--wh-ease); }
+
+/* ---- Shortcut sheet: folded under the map until asked for ---- */
+.wave-help-keys summary { cursor: pointer; font-family: var(--wh-display); font-size: 13px; font-weight: 650; color: var(--wh-text); }
+.wave-help-keys-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; margin: 12px 0 0; font-size: 13px; }
+.wave-help-keys-list dt { display: flex; align-items: flex-start; gap: 4px; }
+.wave-help-keys-list dd { margin: 0; color: var(--wh-text); }
+.wave-help-keys-where { display: block; font-size: 12px; color: var(--wh-dim); }
+
+/* ---- Phones: the dialog becomes a sheet under the top edge ---- */
+@media (max-width: 720px) {
+  .wave-help-panel,
+  .wave-help-panel[data-placement="top-right"] {
+    inset: 8px 8px auto 8px;
+    width: auto;
+    max-height: calc(100dvh - 16px);
+  }
+  .wave-tour-card { bottom: 12px; width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+  .wave-tour-card[data-at="top"] { top: 12px; }
+}
+
+/* ---- Reduced motion: instant everything. W0 sets data-motion from the setting and the OS preference. ---- */
+:root[data-motion="reduced"] .wave-help-panel[open],
+:root[data-motion="reduced"] .wave-tour[open] .wave-tour-card,
+:root[data-motion="reduced"] .wave-tour-spot.is-moving { animation: none; }
+:root[data-motion="reduced"] .wave-help-ring { transition: none; }

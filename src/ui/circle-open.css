@@ -1,0 +1,10 @@
+/* One short line when a person leaves and a seat remains. */
+
+.circle-open {
+  margin: 8px 0 0;
+  color: var(--dim);
+}
+
+.circle-open[hidden] {
+  display: none;
+}

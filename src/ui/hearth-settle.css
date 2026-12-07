@@ -1,0 +1,21 @@
+/* A click settles the hearth about a pixel, then eases it back. Position only. */
+
+.tableau-hearth {
+  cursor: pointer;
+}
+
+.tableau-hearth.is-settling {
+  animation: hearth-settle 560ms ease-in-out both;
+}
+
+@keyframes hearth-settle {
+  0% { transform: translateY(0); }
+  28% { transform: translateY(1px); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tableau-hearth.is-settling {
+    animation: none;
+  }
+}
