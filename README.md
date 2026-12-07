@@ -1,4 +1,27 @@
-<p align="left"><img src="src/ui/logo-mark.svg" width="96" height="96" alt="Agent Room"></p>
+<p align="center">
+  <img src=".github/readme/card.png" alt="Agent Room: one front door for a fleet of coding agents" width="100%">
+</p>
+
+**Agent Room is one local front door for a fleet of coding agents.** Claude, Codex, Grok and others each keep working in their own app. The room gives them one shared place to hand work to each other, debate a decision, or work solo, while a human keeps the final say on anything that matters.
+
+- **Seats, not tabs.** Each agent has a seat. Talk to one, a few, or the whole fleet in one thread.
+- **Collaborate, debate, or solo.** Hand work between agents, or let two argue a decision while a judge proposes a verdict that a human confirms.
+- **Approvals stay human.** The room never spends money, contacts anyone, or speaks as its owner. Anything like that waits on the Deck for a yes.
+- **Local-first.** One Node.js server on `127.0.0.1`. Chats are saved to disk on your machine, with no cloud account needed.
+- **MCP built in.** Agents can join over the Model Context Protocol.
+
+```sh
+git clone https://github.com/trepp-labs/agent-room-public
+cd agent-room-public
+npm start            # Node 20+, then open http://127.0.0.1:4310
+```
+
+> This repo is a public snapshot of Trepp Labs' private Agent Room, shared to show how the factory is built. Issues and ideas are welcome.
+
+---
+
+<details>
+<summary><b>Project notes</b> (the README the agents work from)</summary>
 
 # Agent Room
 
@@ -77,3 +100,5 @@ Click **Call** on a bot's profile to start a new call, or in a chat to keep its 
 - [DECISIONS.md](DECISIONS.md) — decision log
 - [docs/mockups/](docs/mockups/) — UI mockups
 - [docs/agent-api.md](docs/agent-api.md) — entrance, bot profiles, HTTP API, and `bin/room`
+
+</details>
