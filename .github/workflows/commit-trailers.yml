@@ -18,8 +18,8 @@ concurrency:
 jobs:
   trailers:
     # CI_FALLBACK is set only by ops/ci-runner/fallback-watch.sh while the chosen runners are offline.
-    # CI_RUNS_ON is the operator's choice (a JSON label list or "ubuntu-latest"). Unset: the hp-spare runners.
-    runs-on: ${{ fromJSON(vars.CI_FALLBACK || vars.CI_RUNS_ON || '["self-hosted","hp-spare"]') }}
+    # CI_RUNS_ON is the operator's choice (a JSON label list or "ubuntu-latest"). Unset: GitHub-hosted ubuntu-latest (public repo safety).
+    runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
