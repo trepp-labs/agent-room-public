@@ -109,6 +109,8 @@ html:is(.is-hash-move, .is-doorway) .stage .view { animation: none !important; }
   /* A held thread fills the phone and covers the header: the switch rides above it, top right,
      clear of the help corner, and the thread title wraps short of it. */
   html.is-held .crossing-pill {
+    /* Keep the exposed switch interactive while the covered header is inert. */
+    interactivity: auto;
     position: fixed;
     top: calc(8px + env(safe-area-inset-top, 0px));
     right: 64px;

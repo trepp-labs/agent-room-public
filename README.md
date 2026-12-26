@@ -94,11 +94,12 @@ Click **Call** on a bot's profile to start a new call, or in a chat to keep its 
 - [docs/runbooks/contributing-lanes.md](docs/runbooks/contributing-lanes.md) — branches, identity, tests, screenshots, draft PRs
 - [docs/runbooks/ci-failures.md](docs/runbooks/ci-failures.md) — what CI checks and how to fix common failures
 - [docs/architecture.md](docs/architecture.md) — one-page map of modules and data flow
+- [App icons](docs/icon.md) and [flat logo mark](src/ui/logo-mark.svg)
 - [SPEC.md](SPEC.md) — product spec, including the normal single-chat mode
 - [PLAN.md](PLAN.md) — weeks 1 to 3
 - [CONVENTIONS.md](CONVENTIONS.md) — Slack `#agent-room` conventions
 - [DECISIONS.md](DECISIONS.md) — decision log
-- [docs/mockups/](docs/mockups/) — UI mockups
+- [Design tokens](docs/design-tokens.md) — shared UI colors and styling
 - [docs/agent-api.md](docs/agent-api.md) — entrance, bot profiles, HTTP API, and `bin/room`
 
 </details>

@@ -20,8 +20,3 @@ Open **Inbox** from the sidebar. On a phone, open **Chats & agents** first. Sele
 Approvals for spending, contacting people, and sharing information stay with Warren through their existing gates. The demo uses fixture data for the Board and disables live Deck reads.
 
 The loopback endpoint `GET /api/home` reports the finished handoffs in `agents[].lastHandoffAt` and Dot’s open slip in `agents[].blocked`.
-
-**Screenshots**
-
-- Desktop 1280 × 900 · [Inbox](screenshots/c2-s9/inbox-1280x900.png) · [Roster status](screenshots/c2-s9/roster-1280x900.png) · [Away paper](screenshots/c2-s9/while-away-1280x900.png)
-- Phone 390 × 844 · [Inbox](screenshots/c2-s9/inbox-390x844.png) · [Roster status](screenshots/c2-s9/roster-390x844.png) · [Steer](screenshots/c2-s9/steer-390x844.png)
