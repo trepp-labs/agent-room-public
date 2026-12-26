@@ -56,7 +56,7 @@ The signed comment is the wake. Claude Hub's own Mac unread-queue watcher is Hub
 
 ### Reply watch (fast polling)
 
-Without push, a waiting ask polls; with push, polling is the fallback. It is built to notice a reply about a second after it lands while costing almost nothing against the rate limit (see [perf/hub-latency.md](perf/hub-latency.md) for the numbers).
+Without push, a waiting ask polls. With push, polling is the fallback. The fast watch aims to notice a new reply within about a second while staying within GitHub’s rate limit.
 
 - **Pace by age.** A chat turn looks right after posting, then every 1 s while the ask is under 3 minutes old (the whole live wait), 2 s to 10 minutes, 3 s to 30 minutes, 10 s to an hour, then every minute (capped at 10 minutes for Claude Hub, 5 for Grok). The pending watch that takes over after the live wait (`AGENT_ROOM_HUB_REPLY_TIMEOUT_MS`, default 3 minutes) keeps the same pace, measured from the newest ask. Each wait is timed from the start of the previous look, so a slow read does not stretch it. No watch ever sleeps less than 250 ms, and no two GitHub reads are closer than 900 ms (`hubPollDelay` in `src/transports/backoff.js`).
 - **One shared copy of the thread.** `src/transports/hub-thread.js` keeps one copy of #565 per process. It reads the thread in full once (two pages, ~0.4 MB), then asks only for comments updated since the newest one it holds, less a minute of slack for late writes, as a conditional request with the last `ETag`. GitHub answers `304 Not Modified` until something changes, and an authenticated 304 does not count against the primary rate limit. New and edited comments merge into the copy in GitHub's order, so `verified()` still sees the whole thread and the per-sender `seq` check (a replayed older message never answers) works exactly as on a full read. A page that comes back full, or a copy older than 30 minutes, triggers a full read, which also drops deleted comments.
@@ -65,7 +65,7 @@ Without push, a waiting ask polls; with push, polling is the fallback. It is bui
 - **Rate limits.** A 403 or 429 waits at least a minute, or as long as `Retry-After` or `x-ratelimit-reset` says, then 4× more for each further rate-limit answer, up to the cap. While GitHub has said to wait, the shared copy makes no request for anyone.
 - **Posting.** Before each signed post, the open-issue check and the `seq` read run side by side, and the read is incremental. The posted comment is added to the copy, so the next look does not need to fetch it.
 
-`node scripts/bench-hub-latency.mjs` measures all of this on a virtual clock against a fake GitHub (no network).
+Run the [latency benchmark](../scripts/bench-hub-latency.mjs) with `node scripts/bench-hub-latency.mjs`. It uses a virtual clock and a local GitHub stub.
 
 `seq` is stored in `{dataDir}/transports/<seat>.seq` and, when the key path is set, in `<key path>.seq`, which is the sidecar `hub-ask` uses. The number is reserved before the post so a retry cannot reuse it. The message id is remembered in `{dataDir}/transports/hub-posted.json`, so a restart will not post that ask again. Replies are matched on `room:<id>`, so a repeated post of the same id is still one ask on Hub's side.
 

@@ -3,7 +3,7 @@
 // node scripts/keyboard-walk.mjs [--out docs/screenshots/c3-d11] [--label after] [--hours 9,14,17.5,22]
 //   [--viewports 1280x900,390x844] [--forced-colors] [--shots] [--net-log chrome-netlog.json]
 // Seeds a scratch room (the smoke:ui fixture) on 127.0.0.1 with the Board and Deck at a closed port, then presses real
-// Tab / Enter / Escape keys: entrance -> Home (skip link, full Tab cycle) -> steer desk (queue and withdraw a note)
+// Tab / Enter / Escape keys: entrance -> Home (skip link, full Tab cycle) -> steer desk (queue a note, discard a refused draft)
 // -> inbox dialog (cycle, Escape) -> open a thread from the sidebar -> full Tab cycle -> its Entrance link back out.
 // Every focus stop records its role and accessible name (Chrome's accessibility tree), whether it is hidden or under
 // 24x24px, and whether focus paints a visible indicator: the stop's box is screenshotted focused and blurred, and the
@@ -412,15 +412,19 @@ async function measureStop(tab) {
 
 
 // The stops Tab should reach, read from the DOM before the cycle: inside the open modal when there is one, and
-// through every open shadow root (the Morning Brief keeps its links in one). Inert and hidden ancestors are found
-// along the flat tree: a slot for slotted content, the host for shadow content.
+// through every open shadow root (the Morning Brief keeps its links in one). CSS interactivity inherits through
+// the flat tree and can be set on a descendant. For the inert attribute, check the slot, parent, or shadow host chain.
 // shortcut: closed shadow roots and dialogs inside shadow roots are not seen; nothing in the room uses either.
 const EXPECTED = `(() => {
   const ids = (window.__kwIds ??= new WeakMap());
   window.__kwNext ??= 0;
   const modal = [...document.querySelectorAll('dialog:modal, [role="dialog"][aria-modal="true"]')].find((d) => d.checkVisibility());
   const up = (a) => a.assignedSlot ?? a.parentElement ?? a.getRootNode().host ?? null;
-  const inert = (el) => { for (let a = el; a; a = up(a)) if (a.inert || getComputedStyle(a).interactivity === 'inert') return true; return false; };
+  const inert = (el) => {
+    if (getComputedStyle(el).interactivity === 'inert') return true;
+    for (let a = el; a; a = up(a)) if (a.inert) return true;
+    return false;
+  };
   const FOCUSABLE = 'a[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable="true"], [contenteditable=""]';
   const candidates = [];
   const walk = (root) => {
@@ -588,25 +592,34 @@ async function walkOnce(tab, base, vp, hour, opts) {
   // Picture: the Shelf's "Add a page" summary, a small target the walk measures, with its ring.
   if (opts.shots && await tabTo(tab, '#shelf-add > summary') != null) shots.push(await shoot(tab, opts, vp, hour, 'home'));
 
-  // Steer desk: Tab to the first seat's note field, type, Enter; then Tab to Withdraw and press it.
+  // Steer desk: queue a note, then discard a draft with a line separator the server refuses.
   opts.at = 'steer';
   try {
+    const row = '#steer .steer-row:first-child';
+    const input = `${row} .steer-form input`;
+    const discardButton = `${row} .steer-discard`;
     await tab.eval(TOP);
-    await need('steer', '#steer .steer-form input', 'the steer note field');
+    await need('steer', input, 'the steer note field');
     await tab.send('Input.insertText', { text: 'Keyboard walk note' });
     await press(tab, 'Enter');
-    await until(tab, `!!document.querySelector('#steer .steer-note')`, 5000, 'a queued steer note');
+    await until(tab, `!!document.querySelector('${row} .steer-sent[data-state="queued"]')`, 5000, 'a queued steer note');
     const afterSubmit = await tab.eval(STOP);
-    await need('steer', '#steer .steer-note button', 'the Withdraw button');
-    const withdraw = await measureStop(tab);
+    if (!await tab.eval(activeMatches(input))) {
+      findings.push({ step: 'steer', where: input, check: 'focus-lost', detail: 'Queue note did not keep focus in the note field' });
+      await need('steer', input, 'the steer note field');
+    }
+    await tab.send('Input.insertText', { text: 'Keyboard walk\u2028refused draft' });
     await press(tab, 'Enter');
-    await until(tab, `!!document.querySelector('#steer .steer-note[data-state="withdrawn"]')`, 5000, 'the withdrawn note');
+    await until(tab, `!!document.querySelector('${discardButton}:not([hidden])')`, 5000, 'the refused draft');
+    await need('steer', discardButton, 'the Discard button');
+    const discard = await measureStop(tab);
+    await press(tab, 'Enter');
+    await until(tab, `!!document.querySelector('${row} .steer-sent[data-state="discarded"]')`, 5000, 'the discarded draft');
     await frame(tab);
-    const afterWithdraw = await tab.eval(STOP);
-    const lost = afterWithdraw.end;
-    record('steer', { focusAfterSubmit: afterSubmit.end ? 'body' : afterSubmit.where, stops: [withdraw], focusAfterWithdraw: lost ? 'body (focus lost)' : afterWithdraw.where });
-    findings.push(...stopFindings('steer', [withdraw]));
-    if (lost) findings.push({ step: 'steer', where: '#steer .steer-note button', check: 'focus-lost', detail: 'Withdraw removes the focused button and focus falls to <body>' });
+    const afterDiscard = await tab.eval(STOP);
+    record('steer', { focusAfterSubmit: afterSubmit.where ?? 'body', stops: [discard], focusAfterDiscard: afterDiscard.where ?? 'body' });
+    findings.push(...stopFindings('steer', [discard]));
+    if (!await tab.eval(activeMatches(input))) findings.push({ step: 'steer', where: discardButton, check: 'focus-lost', detail: 'Discard did not return focus to the note field' });
   } catch (err) {
     if (!err.reported) findings.push({ step: 'steer', where: '#steer', check: 'walk', detail: err.message });
   }
@@ -1029,7 +1042,7 @@ export function markdown(report) {
       if (step.landmarks) lines.push(`Landmarks: ${step.landmarks.map((l) => `${l.role}${l.label ? ` "${l.label}"` : ''} (\`${l.where}\`)`).join(', ')}.`, '');
       if (step.headings) lines.push(`Headings: ${step.headings.map((h) => `h${h.level} ${h.text}`).join(' / ')}.`, '');
       if ('escapeCloses' in step) lines.push(`Escape closes the dialog: ${step.escapeCloses}; focus returns to the opener: ${step.focusReturns}.`, '');
-      if ('focusAfterWithdraw' in step) lines.push(`Focus after Queue note: \`${step.focusAfterSubmit}\`; after Withdraw: \`${step.focusAfterWithdraw}\`.`, '');
+      if ('focusAfterDiscard' in step) lines.push(`Focus after Queue note: \`${step.focusAfterSubmit}\`. Focus after Discard: \`${step.focusAfterDiscard}\`.`, '');
       if ('focusAfter' in step) lines.push(`Focus after Enter on the Home link: \`${step.focusAfter}\`.`, '');
       if (step.trap) lines.push(`Trap: ${step.trap}`, '');
       if (step.stops?.length) {

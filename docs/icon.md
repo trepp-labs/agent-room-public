@@ -2,7 +2,7 @@
 
 Three hand-authored options for the Agent Room app icon, one chosen as the default. Each is a single SVG on Apple's macOS grid: a 1024 px canvas, an 824 px continuous-corner squircle inset 100 px, a soft drop shadow beneath it, a gunmetal body (the W1-POLISH surface tokens `#101216` to `#2e323a`), a faint top light and one warm accent. `test/wave-icon.test.js` enforces the accent rule: every paint is lowercase 6-digit hex, `none` or `url(#id)` (no colour in CSS), and every colour outside a listed set of gunmetal greys and one cream must fall within a 30 degree arc of hue. No text, no fonts, no raster inside, no external reference.
 
-![All three options: 16 to 256 px on dark and light, the 16 and 32 px renders magnified, 512 px at true size, 1024 px scaled](screenshots/w1-icon/contact-sheet.png)
+Compare the 128 px renders for [doorway](../assets/icons/doorway/png/icon-128.png), [table](../assets/icons/table/png/icon-128.png), and [mark](../assets/icons/mark/png/icon-128.png). The full rebuild below generates a contact sheet across sizes.
 
 ## The options
 
